@@ -1,0 +1,2213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phương Mây Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="description" content="Game cho bé: tạo nhân vật có gương mặt thật, thay trang phục, nhảy múa theo nhạc, quay video và chụp ảnh biểu cảm.">
+<title>Phương Mây Studio</title>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) {
+  window.__errs.push((e.message || 'lỗi') + (e.lineno ? ' (dòng ' + e.lineno + ')' : ''));
+  var v = document.getElementById('app');
+  if (v) v.innerHTML = '<div style="padding:16px;margin:12px;background:#fff;border:3px solid #f59e0b;border-radius:14px"><h2>⚠️ Không mở được</h2><p>' + window.__errs.join('<br>').replace(/</g, '&lt;') + '</p><p>Hãy chụp màn hình này gửi lại để sửa.</p></div>';
+});
+</script>
+<style>
+:root{
+  --primary:#7c3aed; --primary-d:#5b21b6; --accent:#f43f5e; --accent-d:#be123c;
+  --ink:#3b2250; --ink2:#6b5a7d; --card:#ffffff; --bg1:#ffe3f1; --bg2:#e6e0ff; --bg3:#d6f3ff;
+  --shadow:0 4px 0 rgba(91,33,182,.16), 0 10px 22px rgba(91,33,182,.12);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --font:"Fredoka","Nunito","Baloo 2","Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--font);color:var(--ink);font-size:16px;line-height:1.35;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #3a86ff;outline-offset:2px}
+h1,h2{margin:0}
+input{font-family:inherit;-webkit-user-select:text;user-select:text}
+#app{position:fixed;inset:0;max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff1f8,#efe8ff 60%,#e3f4ff);box-shadow:0 0 40px rgba(91,33,182,.18)}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + var(--safe-t)) 12px 6px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;
+  background:conic-gradient(from 20deg,#ff5d8f,#ffd23f,#2ec4b6,#3a86ff,#8338ec,#ff5d8f);box-shadow:0 3px 0 rgba(91,33,182,.2)}
+.brand h1{font-size:20px;font-weight:700;color:var(--primary-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screens{flex:1;min-height:0;position:relative}
+.screen{display:none;position:absolute;inset:0;flex-direction:column}
+.screen.on{display:flex}
+/* thanh điều hướng dưới */
+.tabs{flex:none;display:flex;gap:6px;padding:6px 8px calc(6px + var(--safe-b));background:#fff;border-top:3px solid #efe6ff;box-shadow:0 -6px 18px rgba(91,33,182,.1)}
+.tabs button{flex:1;min-height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:700;font-size:13px;color:var(--ink2);transition:background .15s,transform .1s}
+.tabs button svg{width:28px;height:28px}
+.tabs button:active{transform:scale(.95)}
+.tabs button.on{background:linear-gradient(180deg,#a78bfa,var(--primary));color:#fff;box-shadow:0 3px 0 var(--primary-d)}
+/* nút */
+.btn{min-height:50px;padding:6px 16px;border-radius:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#9d6bff,var(--primary));color:#fff;box-shadow:0 4px 0 var(--primary-d);transition:transform .08s,box-shadow .08s;text-decoration:none;line-height:1.1}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-d)}
+.btn svg{width:24px;height:24px;flex:none}
+.btn.pink{background:linear-gradient(180deg,#ff6b8b,var(--accent));box-shadow:0 4px 0 var(--accent-d)}.btn.pink:active{box-shadow:0 1px 0 var(--accent-d)}
+.btn.sun{background:linear-gradient(180deg,#ffe170,#ffbf1f);color:#5a3a00;box-shadow:0 4px 0 #c98a00}.btn.sun:active{box-shadow:0 1px 0 #c98a00}
+.btn.mint{background:linear-gradient(180deg,#5eead4,#14b8a6);box-shadow:0 4px 0 #0f766e}.btn.mint:active{box-shadow:0 1px 0 #0f766e}
+.btn.ghost{background:#f3eefc;color:var(--primary-d);box-shadow:0 4px 0 #d6c9f2}.btn.ghost:active{box-shadow:0 1px 0 #d6c9f2}
+.btn.big{min-height:58px;font-size:18px;border-radius:18px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.round{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.14);position:relative}
+.round svg{width:28px;height:28px}
+.round:active{transform:scale(.92)}
+.round small{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;margin-top:2px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.round.pink{background:linear-gradient(180deg,#ff6b8b,var(--accent))}.round.mint{background:linear-gradient(180deg,#5eead4,#14b8a6)}
+.round.sun{background:linear-gradient(180deg,#ffe170,#ffbf1f);color:#5a3a00}.round.ghost{background:#fff;color:var(--primary-d)}
+/* ---- màn tạo nhân vật ---- */
+#screen-create .view{flex:0 0 clamp(250px,42%,430px);position:relative;margin:0 8px;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow);background:#fff}
+#screen-create .view canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:manipulation}
+.nameBox{position:absolute;left:8px;top:8px;width:44%;max-width:190px;min-height:44px;border-radius:14px;border:3px solid #e1d6fa;background:rgba(255,255,255,.92);padding:2px 10px;font-weight:700;color:var(--primary-d);text-align:center;font-size:17px}
+.fabs{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:20px}
+.fabs .round{width:58px;height:58px}
+.fabMusic{animation:pulse 1.8s infinite}
+.sideBtns{position:absolute;left:10px;bottom:22px;display:flex;flex-direction:column;gap:22px}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 0 rgba(244,63,94,.5)}50%{box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 0 14px rgba(244,63,94,0)}}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;margin:8px 8px 6px;background:#fff;border-radius:22px;border:3px solid #fff;box-shadow:var(--shadow);overflow:hidden}
+.cats{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px;scroll-snap-type:x proximity;scrollbar-width:none;background:#faf7ff;border-bottom:2px solid #efe6ff}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;scroll-snap-align:center;min-width:70px;min-height:58px;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:var(--primary-d);box-shadow:0 3px 0 #ddd0fa}
+.cats button b{font-size:24px;line-height:1.1}
+.cats button.on{background:linear-gradient(180deg,#a78bfa,var(--primary));color:#fff;box-shadow:0 3px 0 var(--primary-d)}
+#catBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 14px;overscroll-behavior:contain}
+.sec{font-weight:700;color:var(--primary-d);margin:10px 0 6px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.item{border-radius:14px;background:#faf7ff;border:3px solid #eadffd;padding:3px;display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:600;color:var(--ink2);min-width:0}
+.item canvas{width:100%;aspect-ratio:1;border-radius:10px;background:#fff;display:block}
+.item span{padding:2px 0 0;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.item:active{transform:scale(.95)}
+.item.on{border-color:var(--accent);background:#fff0f4;color:var(--accent-d)}
+.item .nope{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:30px;color:#c3b3df;background:#fff;border-radius:10px}
+.colors{background:#fff;border-bottom:2px dashed #e9defb;padding-bottom:6px;margin:0 -10px 6px;padding-left:10px;padding-right:10px;position:sticky;top:-8px;z-index:3}
+.swatches{display:flex;gap:9px;align-items:center;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.swatches::-webkit-scrollbar{display:none}
+.sw{flex:none;width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #d9cdf3,0 3px 6px rgba(0,0,0,.2);position:relative}
+.sw:active{transform:scale(.9)}
+.sw.on{box-shadow:0 0 0 4px var(--accent),0 3px 6px rgba(0,0,0,.2)}
+.sw.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;text-shadow:0 0 3px #000,0 0 3px #000}
+.colorIn{flex:none;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+.colorLbl{font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.faceBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:46px;padding:6px 14px;border-radius:14px;background:#f3eefc;font-weight:700;color:var(--primary-d);box-shadow:0 3px 0 #ddd0fa}
+.seg button.on{background:var(--primary);color:#fff;box-shadow:0 3px 0 var(--primary-d)}
+.hint{color:var(--ink2);font-size:13px;margin:6px 0}
+/* ---- sân khấu ---- */
+.cvBox{position:relative;flex:none;margin:0 auto;width:min(100%,calc(var(--cvh,52dvh) * .75));aspect-ratio:3/4;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow);background:#1b1038}
+.cvBox canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+#screen-stage .cvBox{--cvh:50dvh;margin-top:2px}
+.under{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px calc(10px + 4px);overscroll-behavior:contain}
+.rec{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;display:none;align-items:center;gap:8px;font-size:14px}
+.rec.on{display:flex}.rec i{width:12px;height:12px;border-radius:50%;background:#ff2d4d;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.clapFab{position:absolute;right:10px;bottom:10px;width:84px;height:84px;border-radius:50%;background:linear-gradient(180deg,#ff6b8b,var(--accent));border:4px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--accent-d),0 10px 20px rgba(0,0,0,.3);font-weight:700;font-size:12px}
+.clapFab svg{width:38px;height:38px;margin-bottom:-6px}
+.clapFab:active{transform:scale(.92)}
+.ctrlRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.cardBtn{flex:none;scroll-snap-align:start;width:112px;border-radius:16px;background:#faf7ff;border:3px solid #eadffd;padding:8px 4px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:700;font-size:13px;line-height:1.15;color:var(--primary-d);text-align:center}
+.cardBtn b{font-size:30px;line-height:1.1}.cardBtn small{color:var(--ink2);font-weight:600;font-size:11px}
+.cardBtn:active{transform:scale(.95)}
+.cardBtn.on{border-color:var(--accent);background:#fff0f4;color:var(--accent-d);box-shadow:0 0 0 3px rgba(244,63,94,.22)}
+.cards.sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.cards.sm .cardBtn{width:auto;min-height:74px;font-size:12.5px;padding:6px 3px}.cards.sm .cardBtn b{font-size:28px}
+.vol{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink2);font-size:14px;margin:4px 0}
+.vol input{flex:1;accent-color:var(--primary);height:34px}
+/* ---- studio ---- */
+#screen-studio .cvBox{--cvh:100%;width:min(100%,46dvh);aspect-ratio:1/1;margin-top:2px}
+.snap{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.snap .num{font-size:150px;font-weight:700;color:#fff;text-shadow:0 8px 0 var(--accent),0 0 30px rgba(0,0,0,.4);opacity:0}
+.snap .num.show{animation:pop .9s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .5s}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.side{flex:1;min-height:0;display:flex;flex-direction:column}
+.snapRow{flex:none;display:flex;align-items:center;justify-content:center;gap:22px;padding:10px 0 6px}
+.shutter{width:76px;height:76px;border-radius:50%;background:linear-gradient(180deg,#ff6b8b,var(--accent));border:6px solid #fff;box-shadow:0 0 0 3px var(--accent),0 6px 0 var(--accent-d),0 12px 20px rgba(0,0,0,.2);display:grid;place-items:center;color:#fff}
+.shutter svg{width:34px;height:34px}.shutter:active{transform:scale(.92)}.shutter[disabled]{opacity:.5}
+.album{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.album::-webkit-scrollbar{display:none}
+.album img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:var(--shadow)}
+.subtabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 10px 8px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:none;min-height:46px;padding:4px 14px;border-radius:999px;background:#fff;font-weight:700;color:var(--primary-d);box-shadow:0 3px 0 #ddd0fa;font-size:14px;white-space:nowrap}
+.subtabs button.on{background:var(--primary);color:#fff;box-shadow:0 3px 0 var(--primary-d)}
+/* ---- hộp thoại ---- */
+.modal{position:fixed;inset:0;background:rgba(40,16,70,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:26px 26px 0 0;padding:14px 14px calc(14px + var(--safe-b));max-width:640px;width:100%;max-height:96dvh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.modal h2{color:var(--primary-d);font-size:21px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.xBtn{width:44px;height:44px;border-radius:50%;background:#f3eefc;color:var(--primary-d);display:grid;place-items:center;flex:none}.xBtn svg{width:22px;height:22px}
+.scanBox canvas{width:100%;height:auto;display:block;border-radius:16px;background:#2a1a40;touch-action:none}
+.modal video,.modal img.big{width:100%;max-height:56dvh;object-fit:contain;border-radius:14px;background:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row.two>*{flex:1 1 calc(50% - 8px)}
+.zoomRow{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:600;font-size:14px}
+.zoomRow input{flex:1;accent-color:var(--primary);height:36px}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;z-index:99;transition:transform .3s;max-width:92vw;text-align:center;font-size:14px}
+.toast.on{transform:translateX(-50%) translateY(0)}
+/* điện thoại nằm ngang: chia đôi màn hình */
+@media (orientation:landscape) and (max-height:520px){
+  #app{max-width:none}
+  #screen-create{flex-direction:row}
+  #screen-create .view{flex:0 0 44%;margin:6px 0 6px 8px}
+  #screen-create .panel{margin:6px 8px 6px 8px}
+  .tabs button{min-height:46px;flex-direction:row;gap:8px}.tabs button svg{width:22px;height:22px}
+  #screen-stage,#screen-studio{flex-direction:row}
+  #screen-stage .cvBox{--cvh:92%;height:96%;width:auto;margin:4px 0 0 8px}
+  #screen-studio .cvBox{height:94%;width:auto;margin:4px 0 0 8px}
+  .under{flex:1}
+}
+@media (min-width:700px){body{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-music" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v11.6A3.5 3.5 0 1 0 11 18V7.8l8-1.8v6.6A3.5 3.5 0 1 0 21 16V3z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></symbol>
+  <symbol id="i-clap" viewBox="0 0 24 24"><path fill="currentColor" d="M8.5 2 7 3.5l2.2 2.2-1.3 1.3L5.7 4.8 4.3 6.2l2.6 2.6A6 6 0 0 0 6.5 15l3.8 5.2A4 4 0 0 0 16 21l5-6.5a3 3 0 0 0-4.8-3.6l-1.4-1.8a3 3 0 0 0-4.700 3.600L9 9.300 10.500 7.800 8.300 5.600l1.400-1.400L11.900 6.400 13.400 5z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.500 5.200L22 7v7h-7l2.700-2.700A5.500 5.500 0 0 0 12 6.500 5.500 5.500 0 1 0 17.300 13.500h2.600A8 8 0 1 1 12 4z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="currentColor" d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16 6.300 10.300l1.400-1.400L11 12.200zM4 18h16v3H4z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.100c-.8 0-1.500.3-2 .8l-7.100-4.200c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.200c.5.5 1.200.8 2 .8a3 3 0 1 0-3-3c0 .2 0 .5.1.7L8 9.800A3 3 0 1 0 8 14.200l7.100 4.200c-.1.2-.1.4-.1.6a3 3 0 1 0 3-2.900z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3.500 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 18h16l-5-6.500-3.500 4.200-2.500-3z"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L8 6l4 4V7a5 5 0 0 1 5 5 5 5 0 0 1-.7 2.500l1.500 1.500A7 7 0 0 0 12 5zm-5.300 2.500A7 7 0 0 0 12 19v3l4-4-4-4v3a5 5 0 0 1-5-5c0-.9.2-1.800.7-2.500z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.200 4.800 12l-1.800 1.800L9 19.800 21 7.800 19.200 6z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M5.500 4 4 5.500 10.500 12 4 18.500 5.500 20 12 13.500 18.500 20 20 18.500 13.500 12 20 5.500 18.500 4 12 10.500z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.200 6.800L21 11l-6.800 2.200L12 20l-2.200-6.800L3 11l6.800-2.200z"/></symbol>
+ </defs>
+</svg>
+<div id="app">
+ <header class="top">
+  <div class="brand"><div class="logo">🌈</div><h1 id="gameTitle">Phương Mây Studio</h1></div>
+ </header>
+
+ <div class="screens">
+  <section id="screen-create" class="screen on">
+   <div class="view">
+    <canvas id="cvCreate" width="640" height="700" aria-label="Nhân vật của bé"></canvas>
+    <input id="chName" class="nameBox" maxlength="16" value="Bé Mây" aria-label="Tên nhân vật" autocomplete="off">
+    <div class="fabs">
+     <button class="round pink fabMusic" id="fabMusic" aria-label="Đi tới sân khấu nhảy múa"><svg><use href="#i-music"/></svg><small>Nhảy!</small></button>
+     <button class="round mint" id="fabCam" aria-label="Đi tới studio chụp ảnh"><svg><use href="#i-cam"/></svg><small>Chụp</small></button>
+    </div>
+    <div class="sideBtns">
+     <button class="round sun" id="btnRandom" aria-label="Chọn đồ ngẫu nhiên"><svg><use href="#i-dice"/></svg><small>Ngẫu nhiên</small></button>
+     <button class="round ghost" id="btnReset" aria-label="Làm lại"><svg><use href="#i-refresh"/></svg><small>Làm lại</small></button>
+    </div>
+   </div>
+   <div class="panel">
+    <div id="catTabs" class="cats"></div>
+    <div id="catBody"></div>
+   </div>
+  </section>
+
+  <section id="screen-stage" class="screen">
+   <div class="cvBox">
+    <canvas id="cvStage" width="720" height="960" aria-label="Sân khấu nhảy múa"></canvas>
+    <div class="rec" id="recBadge"><i></i><span id="recTime">00:00</span></div>
+    <button class="clapFab" id="btnClap" aria-label="Vỗ nhịp"><svg><use href="#i-clap"/></svg>Vỗ nhịp</button>
+   </div>
+   <div class="under">
+    <div class="ctrlRow">
+     <button class="btn mint big" id="btnPlay"><svg><use href="#i-play"/></svg><span>Bật nhạc</span></button>
+     <button class="btn sun big" id="btnRec"><svg><use href="#i-rec"/></svg><span>Ghi lại</span></button>
+    </div>
+    <div class="sec" style="margin-top:6px">🎵 Chọn nhạc</div><div class="chips" id="songCards"></div>
+    <div class="sec" style="margin-top:2px">💃 Chọn điệu nhảy</div><div class="chips" id="moveCards"></div>
+    <label class="vol">🔊 <input type="range" id="vol" min="0" max="100" value="70" aria-label="Âm lượng"></label>
+    <div class="hint" id="stageHint">Chạm vào sân khấu hoặc nút "Vỗ nhịp" đúng nhịp để sân khấu thêm sôi động! Không nghe thấy nhạc? Hãy tăng âm lượng và tắt chế độ im lặng của điện thoại.</div>
+   </div>
+  </section>
+
+  <section id="screen-studio" class="screen">
+   <div class="cvBox">
+    <canvas id="cvStudio" width="900" height="900" aria-label="Ảnh của bé"></canvas>
+    <div class="snap"><div class="num" id="snapNum">3</div></div>
+    <div class="flash" id="flash"></div>
+   </div>
+   <div class="side">
+    <div class="snapRow">
+     <button class="round ghost" id="btnTimer" aria-label="Hẹn giờ" style="width:56px;height:56px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 1h6v2H9zm3 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v5.400l3.500 2.100-1 1.600L11 14V8z"/></svg><small id="timerLbl">Hẹn giờ: Tắt</small></button>
+     <button class="shutter" id="btnSnap" aria-label="Chụp ảnh"><svg><use href="#i-cam"/></svg></button>
+     <div style="width:56px"></div>
+    </div>
+    <div class="album" id="album"></div>
+    <div class="subtabs" id="studioTabs"></div>
+    <div class="under" id="studioPanel"></div>
+   </div>
+  </section>
+ </div>
+
+ <nav class="tabs" id="mainTabs" aria-label="Chọn màn chơi">
+  <button data-screen="create" class="on"><svg><use href="#i-person"/></svg>Tạo nhân vật</button>
+  <button data-screen="stage"><svg><use href="#i-music"/></svg>Sân khấu</button>
+  <button data-screen="studio"><svg><use href="#i-cam"/></svg>Chụp ảnh</button>
+ </nav>
+</div>
+
+<div class="modal" id="mScan"><div class="box">
+ <h2><span>📷 Quét khuôn mặt</span><button class="xBtn" id="scClose" aria-label="Đóng"><svg><use href="#i-x"/></svg></button></h2>
+ <div class="scanBox"><canvas id="cvScan" width="480" height="440"></canvas></div>
+ <div class="hint" id="scanHint">Bấm "Bật camera". Đặt hai mắt vào hai chấm, miệng vào dấu cong rồi bấm "Chụp".</div>
+ <div class="zoomRow"><span>Nhỏ</span><input type="range" id="scanZoom" min="50" max="300" value="100" aria-label="Phóng to thu nhỏ"><span>To</span></div>
+ <div class="row two">
+  <button class="btn mint" id="scCam"><svg><use href="#i-cam"/></svg>Bật camera</button>
+  <button class="btn ghost" id="scFlip"><svg><use href="#i-flip"/></svg>Đổi camera</button>
+  <button class="btn ghost" id="scFile"><svg><use href="#i-image"/></svg>Thư viện ảnh</button>
+  <button class="btn ghost" id="scNative"><svg><use href="#i-cam"/></svg>Chụp bằng máy</button>
+ </div>
+ <div class="row two">
+  <button class="btn pink" id="scShot" disabled><svg><use href="#i-sparkle"/></svg>Chụp</button>
+  <button class="btn sun" id="scUse" disabled><svg><use href="#i-check"/></svg>Dùng mặt này</button>
+ </div>
+ <input type="file" id="scInput" accept="image/*" hidden>
+ <input type="file" id="scInputCam" accept="image/*" capture="user" hidden>
+</div></div>
+
+<div class="modal" id="mVideo"><div class="box">
+ <h2><span>🎬 Video nhảy đã xong!</span><button class="xBtn" id="vidClose" aria-label="Đóng"><svg><use href="#i-x"/></svg></button></h2>
+ <video id="vidOut" controls playsinline></video>
+ <div class="row"><button class="btn mint big" id="vidSave" style="flex:1"><svg><use href="#i-share"/></svg>Lưu / Chia sẻ video</button></div>
+</div></div>
+
+<div class="modal" id="mPhoto"><div class="box">
+ <h2><span>🖼️ Ảnh của bé</span><button class="xBtn" id="phClose" aria-label="Đóng"><svg><use href="#i-x"/></svg></button></h2>
+ <img class="big" id="phImg" alt="Ảnh đã chụp">
+ <div class="row two"><button class="btn mint big" id="phSave"><svg><use href="#i-share"/></svg>Lưu / Chia sẻ</button>
+ <button class="btn pink big" id="phDel"><svg><use href="#i-x"/></svg>Xóa ảnh</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* ===== Tiện ích chung ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2, RAD = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const frac = x => x - Math.floor(x);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function hex2rgb(h) {
+  h = h.replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgb2hex(r, g, b) {
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+}
+function mixHex(a, b, t) {
+  const A = hex2rgb(a), B = hex2rgb(b);
+  return rgb2hex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t));
+}
+const shade = (h, amt) => amt < 0 ? mixHex(h, '#000000', -amt) : mixHex(h, '#ffffff', amt);
+
+let toastTimer = 0;
+function toast(msg, ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const c of kids) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const svgIcon = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.innerHTML = `<use href="#i-${id}"/>`; return s; };
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pmg_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pmg_' + k, JSON.stringify(v)); } catch (e) { /* đầy bộ nhớ hoặc bị chặn: bỏ qua */ } }
+};
+
+function downloadName(prefix, ext) {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${prefix}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+}
+function openModal(id) { $('#' + id).classList.add('on'); }
+function closeModal(id) { $('#' + id).classList.remove('on'); }
+
+/* Lưu / chia sẻ tệp: trên điện thoại mở bảng chia sẻ (Lưu vào Ảnh / Tệp), trên máy tính thì tải xuống */
+async function saveBlob(blob, name) {
+  try {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; }
+  } catch (e) { if (e && e.name === 'AbortError') return false; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Đã lưu tệp. Hãy xem trong mục Tải xuống của máy nhé!'); return true;
+}
+
+/* ===== Hình học khung xương + hàm vẽ hình + bảng màu ===== */
+const OUT = '#45304f';
+// Điểm neo trên nhân vật (không gian 400 x 560)
+const SK = {
+  hipL: [184, 316], hipR: [216, 316], shL: [160, 196], shR: [240, 196],
+  neck: [200, 168], waist: [200, 318], head: [200, 108],
+  thigh: 88, shin: 82, upper: 58, fore: 52, ankleY: 486, floor: 503
+};
+
+const S = (d, f, o) => Object.assign({ d, f: f || null }, o || {});
+const NS = { s: false };
+const circ = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`;
+const ell = (x, y, rx, ry) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`;
+const rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+const starD = (cx, cy, R, r, n = 5, rot = -90) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a = (rot + i * 180 / n) * RAD, rr = i % 2 ? r : R;
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+};
+const heartD = (cx, cy, s) => `M${cx} ${cy + 8 * s}C${cx - 18 * s} ${cy - 6 * s} ${cx - 14 * s} ${cy - 20 * s} ${cx} ${cy - 10 * s}C${cx + 14 * s} ${cy - 20 * s} ${cx + 18 * s} ${cy - 6 * s} ${cx} ${cy + 8 * s}Z`;
+const line = (d, f, w, o) => Object.assign({ t: 'line', d, f, w }, o || {});
+
+// lật ngang đường dẫn tuyệt đối quanh x = 200
+function mirrorPath(d) {
+  const toks = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  let out = '', cmd = '', idx = 0;
+  for (const t of toks) {
+    if (/[A-Za-z]/.test(t)) { cmd = t; idx = 0; out += t; continue; }
+    let v = parseFloat(t);
+    if (cmd === 'H') v = 400 - v;
+    else if (cmd === 'A') { const k = idx % 7; if (k === 5) v = 400 - v; else if (k === 4) v = 1 - v; }
+    else if ('MLQCTS'.includes(cmd) && idx % 2 === 0) v = 400 - v;
+    out += (idx ? ' ' : '') + +v.toFixed(2); idx++;
+  }
+  return out;
+}
+const mirror = arr => arr.map(s => s.kids ? Object.assign({}, s, { d: mirrorPath(s.d), kids: mirror(s.kids) }) : (s.d ? Object.assign({}, s, { d: mirrorPath(s.d) }) : s));
+const sym = arr => arr.concat(mirror(arr));          // đối xứng trái/phải
+
+// lớp = nền + hoa văn (cắt theo hình) + viền
+function layer(d, fill, decos, o) {
+  const a = [S(d, fill, NS)];
+  if (decos && decos.length) a.push({ t: 'clip', d, kids: decos });
+  a.push(S(d, null, Object.assign({ s: OUT }, o || {})));
+  return a;
+}
+
+const pathCache = new Map();
+function P2D(d) {
+  let p = pathCache.get(d);
+  if (!p) { p = new Path2D(d); pathCache.set(d, p); }
+  return p;
+}
+function drawShapes(ctx, arr) {
+  for (let i = 0; i < arr.length; i++) {
+    const sh = arr[i];
+    const tp = sh.t;
+    if (tp === 'clip') { ctx.save(); ctx.clip(P2D(sh.d)); drawShapes(ctx, sh.kids); ctx.restore(); continue; }
+    if (tp === 'text') {
+      ctx.fillStyle = sh.f; ctx.font = `700 ${sh.size}px "Trebuchet MS",Arial,sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sh.str, sh.x, sh.y); continue;
+    }
+    const p = P2D(sh.d);
+    if (tp === 'line') {
+      ctx.lineCap = sh.cap || 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = sh.o || OUT; ctx.lineWidth = sh.w + (sh.ow == null ? 6 : sh.ow); ctx.stroke(p);
+      ctx.strokeStyle = sh.f; ctx.lineWidth = sh.w; ctx.stroke(p);
+      continue;
+    }
+    const ga = ctx.globalAlpha;
+    if (sh.a != null) ctx.globalAlpha = ga * sh.a;
+    if (sh.f) { ctx.fillStyle = sh.f; ctx.fill(p); }
+    if (sh.s !== false) {
+      ctx.strokeStyle = sh.s || OUT; ctx.lineWidth = sh.w || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(p);
+    }
+    ctx.globalAlpha = ga;
+  }
+}
+
+/* ===== Bảng màu "mốt" — mỗi món đồ dùng một bảng riêng ===== */
+const PAL = {
+  vivid: [['#ff5d8f', 'Hồng cánh sen'], ['#ff9f1c', 'Cam nắng'], ['#ffd60a', 'Vàng chanh'], ['#2ec4b6', 'Xanh ngọc'], ['#3a86ff', 'Xanh dương'], ['#8338ec', 'Tím mộng mơ'], ['#ef476f', 'Đỏ dâu'], ['#06d6a0', 'Xanh bạc hà']],
+  pastel: [['#ffc8dd', 'Hồng kẹo'], ['#ffd8b5', 'Cam đào'], ['#fdf0a6', 'Vàng bơ'], ['#c4f1be', 'Xanh matcha'], ['#a5ecff', 'Xanh trời'], ['#b4c9ff', 'Xanh sương'], ['#d0c4ff', 'Tím lavender'], ['#ffc6f0', 'Hồng tím']],
+  denim: [['#2b4a7c', 'Jean đậm'], ['#4a6fa5', 'Jean'], ['#7fa1d0', 'Jean nhạt'], ['#b7cde8', 'Jean bạc'], ['#1d2a44', 'Xanh đen'], ['#3a3a3f', 'Than chì'], ['#15151a', 'Đen'], ['#a07a5c', 'Kaki']],
+  earth: [['#f4ede4', 'Kem'], ['#c9a27e', 'Be'], ['#a47148', 'Nâu caramel'], ['#6b4a2f', 'Nâu cacao'], ['#6a8a3a', 'Xanh rêu'], ['#a63446', 'Đỏ rượu'], ['#3d5560', 'Xanh khói'], ['#e9d28a', 'Vàng cát']],
+  neon: [['#ffffff', 'Trắng'], ['#ffe14d', 'Vàng neon'], ['#ff6fb5', 'Hồng neon'], ['#4dd8ff', 'Xanh neon'], ['#7dff9b', 'Xanh lá neon'], ['#b57cff', 'Tím neon'], ['#ff8a3d', 'Cam neon'], ['#222222', 'Đen']],
+  hair: [['#2a1c1a', 'Đen'], ['#4a2f23', 'Nâu đậm'], ['#8a5a3b', 'Nâu hạt dẻ'], ['#d9a441', 'Vàng mật ong'], ['#f2d377', 'Bạch kim'], ['#c8502a', 'Cam đồng'], ['#ff6fa5', 'Hồng kẹo'], ['#8b5cff', 'Tím mộng mơ'], ['#35b6ff', 'Xanh biển'], ['#3ddc84', 'Xanh lá'], ['#cfd3da', 'Bạc']],
+  skin: [['#ffe3cf', 'Trắng hồng'], ['#f7cda5', 'Sáng'], ['#e8b088', 'Mật ong'], ['#c98f5f', 'Nâu sáng'], ['#9b6a43', 'Nâu'], ['#6b4630', 'Nâu đậm']],
+  eyes: [['#4a3426', 'Nâu'], ['#1f1f2e', 'Đen'], ['#2b7de9', 'Xanh dương'], ['#2e9e6b', 'Xanh lá'], ['#8a5cf5', 'Tím'], ['#d6542e', 'Hổ phách']],
+  metal: [['#ffd23f', 'Vàng'], ['#d7dde2', 'Bạc'], ['#f4a99a', 'Vàng hồng'], ['#ff7bb0', 'Hồng ngọc'], ['#7cd1ff', 'Xanh băng'], ['#b388ff', 'Tím thạch anh']],
+  shoe: [['#ffffff', 'Trắng'], ['#ff5d8f', 'Hồng'], ['#3a86ff', 'Xanh dương'], ['#ffd60a', 'Vàng'], ['#22222a', 'Đen'], ['#ef476f', 'Đỏ'], ['#06d6a0', 'Xanh bạc hà'], ['#c9a27e', 'Be']],
+  rain: [['#ffd60a', 'Vàng ba ba'], ['#ff5d8f', 'Hồng'], ['#3a86ff', 'Xanh dương'], ['#06d6a0', 'Xanh bạc hà'], ['#ef476f', 'Đỏ'], ['#ff9f1c', 'Cam']],
+  frame: [['#22222a', 'Đen'], ['#ff5d8f', 'Hồng'], ['#3a86ff', 'Xanh'], ['#ffd60a', 'Vàng'], ['#8338ec', 'Tím'], ['#d7dde2', 'Bạc'], ['#ffd23f', 'Vàng kim']],
+  lens: [['#ffffff', 'Trong suốt'], ['#7cd1ff', 'Xanh nhạt'], ['#ffb3d9', 'Hồng nhạt'], ['#22222a', 'Kính râm'], ['#ffd60a', 'Vàng']]
+};
+
+const FACE_M = {
+  cartoon: { ey: 108, ex: 23, my: 139, cy: 126 },
+  photo: { ey: 98, ex: 22, my: 137, cy: 120 }
+};
+const faceM = ch => FACE_M[ch.faceMode === 'photo' && ch._img ? 'photo' : 'cartoon'];
+
+/* ===== Kho trang phục: áo, quần/váy, đầm, giày ===== */
+const ITEMS = { top: [], bottom: [], dress: [], shoes: [], hair: [], hat: [], glasses: [], extra: [] };
+function reg(slot, id, name, pal, pal2, def, make) { ITEMS[slot].push({ id, name, pal, pal2, def, make }); }
+
+/* ---------- ÁO ---------- */
+function topPath(hem, neck) {
+  const nk = { round: 'L187 180 Q200 198 213 180', v: 'L187 180 L200 204 L213 180', boat: 'L182 181 Q200 189 218 181' }[neck] || 'L187 180 Q200 198 213 180';
+  return `M163 192 Q161 180 176 180 ${nk} L224 180 Q239 180 237 192 L234 ${hem} Q200 ${hem + 6} 166 ${hem}Z`;
+}
+const NECK_LINE = { round: 'M187 180 Q200 198 213 180', v: 'M187 180 L200 204 L213 180', boat: 'M182 181 Q200 189 218 181' };
+const slvShort = len => `M-13 -9 Q-14 -15 0 -15 Q14 -15 13 -9 L12 ${len} Q0 ${len + 4} -12 ${len}Z`;
+const SLV_UL = 'M-13 -9 Q-14 -15 0 -15 Q14 -15 13 -9 L11.5 60 Q0 63 -11.5 60Z';
+const slvFore = len => `M-11 -2 L11 -2 L10 ${len} Q0 ${len + 3} -10 ${len}Z`;
+
+function makeSleeves(kind, c1, c2, o) {
+  const U = [], F = [];
+  const dU = o.decoArm ? o.decoArm(c1, c2, 'u') : [], dF = o.decoArm ? o.decoArm(c1, c2, 'f') : [];
+  if (kind === 'short') {
+    U.push(...layer(slvShort(28), c1, dU.concat(o.cuff ? [S(rect(-20, 19, 40, 14), c2, NS)] : [])));
+  } else if (kind === 'long') {
+    U.push(...layer(SLV_UL, c1, dU));
+    F.push(...layer(slvFore(52), c1, dF.concat(o.cuff ? [S(rect(-20, 42, 40, 14), c2, NS)] : [])));
+    F.push(S(circ(0, 0, 10.5), c1, NS));
+  } else if (kind === 'puff') {
+    U.push(...layer(ell(0, 5, 18, 17), c1, [S(rect(-20, 15, 40, 12), c2, NS)]));
+  }
+  return { upperArm: U, foreArm: F };
+}
+function makeTop(o) {
+  const { c1, c2, sleeve = 'short', hem = 322, neck = 'round' } = o;
+  const d = topPath(hem, neck);
+  const torso = layer(d, c1, o.deco ? o.deco(c1, c2) : []);
+  if (o.trim) torso.push(S(NECK_LINE[neck], null, { s: c2, w: 5 }));
+  if (o.extra) torso.push(...o.extra(c1, c2));
+  const sl = makeSleeves(sleeve, c1, c2, o);
+  return { torso, torsoA: o.extraA ? o.extraA(c1, c2) : [], upperArm: sl.upperArm, foreArm: sl.foreArm };
+}
+const stripesDeco = (c1, c2) => { const a = []; for (let y = 186; y < 330; y += 24) a.push(S(rect(150, y, 100, 12), c2, NS)); return a; };
+const stripesArm = (c1, c2) => { const a = []; for (let y = -10; y < 70; y += 24) a.push(S(rect(-20, y, 40, 12), c2, NS)); return a; };
+
+reg('top', 'tee', 'Áo thun', 'vivid', 'neon', ['#ff5d8f', '#ffffff'], (c1, c2) => makeTop({ c1, c2, trim: true }));
+reg('top', 'stripe', 'Áo sọc', 'vivid', 'neon', ['#3a86ff', '#ffffff'], (c1, c2) => makeTop({ c1, c2, deco: stripesDeco, decoArm: stripesArm }));
+reg('top', 'star', 'Áo ngôi sao', 'pastel', 'vivid', ['#a5ecff', '#ff5d8f'], (c1, c2) => makeTop({ c1, c2, trim: true, deco: (a, b) => [S(starD(200, 250, 32, 14), b, NS)] }));
+reg('top', 'heart', 'Áo trái tim', 'pastel', 'vivid', ['#ffc8dd', '#ef476f'], (c1, c2) => makeTop({ c1, c2, trim: true, deco: (a, b) => [S(heartD(200, 250, 2.6), b, NS)] }));
+reg('top', 'jersey', 'Áo bóng đá', 'vivid', 'neon', ['#ef476f', '#ffe14d'], (c1, c2) => makeTop({
+  c1, c2, neck: 'v', cuff: true, trim: true,
+  deco: (a, b) => [S(rect(160, 180, 10, 150), b, NS), S(rect(230, 180, 10, 150), b, NS)],
+  extra: (a, b) => [{ t: 'text', str: '10', x: 200, y: 260, size: 54, f: b }]
+}));
+reg('top', 'long', 'Áo dài tay', 'pastel', 'vivid', ['#d0c4ff', '#8338ec'], (c1, c2) => makeTop({ c1, c2, sleeve: 'long', cuff: true, trim: true }));
+reg('top', 'hoodie', 'Áo hoodie', 'earth', 'neon', ['#a47148', '#ffffff'], (c1, c2) => makeTop({
+  c1, c2, sleeve: 'long', hem: 326, cuff: false,
+  extra: (a, b) => [
+    S('M172 268 L228 268 L234 308 L166 308Z', shade(a, -.1), {}),
+    S('M200 268 L200 308', null, { s: shade(a, -.3), w: 2 }),
+    S(circ(190, 238, 3), b, {}), S(circ(210, 238, 3), b, {}),
+    S('M190 196 L189 236', null, { s: b, w: 3 }), S('M210 196 L211 236', null, { s: b, w: 3 })],
+  extraA: (a, b) => [S('M166 184 Q200 150 234 184 Q238 204 200 214 Q162 204 166 184Z', shade(a, -.12), {})]
+}));
+reg('top', 'sweater', 'Áo len', 'earth', 'vivid', ['#c9a27e', '#ff9f1c'], (c1, c2) => makeTop({
+  c1, c2, sleeve: 'long', cuff: true, hem: 322,
+  deco: (a, b) => [S(rect(150, 232, 100, 16), b, NS), S(rect(150, 296, 100, 30), b, NS)],
+  extraA: (a, b) => [S('M178 160 Q200 168 222 160 L225 188 Q200 197 175 188Z', a, {}), S('M178 172 Q200 180 222 172', null, { s: shade(a, -.25), w: 2 }), S('M177 180 Q200 188 223 180', null, { s: shade(a, -.25), w: 2 })]
+}));
+reg('top', 'tank', 'Áo ba lỗ', 'vivid', 'neon', ['#2ec4b6', '#ffffff'], (c1, c2) => ({
+  torso: [...layer('M170 182 L186 182 Q200 200 214 182 L230 182 L234 322 Q200 328 166 322Z', c1, [S(rect(150, 300, 100, 12), c2, NS)])], torsoA: [], upperArm: [], foreArm: []
+}));
+reg('top', 'jacket', 'Áo khoác', 'denim', 'vivid', ['#2b4a7c', '#ff9f1c'], (c1, c2) => {
+  const L = 'M163 192 Q161 180 176 180 L190 180 L193 324 Q180 326 166 322Z';
+  const inner = S('M186 180 Q200 198 214 180 L216 324 L184 324Z', c2, {});
+  const torso = [inner, ...layer(L, c1), ...layer(mirrorPath(L), c1),
+    S('M186 180 L176 198 L190 204Z', shade(c1, .15), {}), S('M214 180 L224 198 L210 204Z', shade(c1, .15), {}),
+    S('M193 210 L193 322', null, { s: shade(c1, -.3), w: 2 }), S('M207 210 L207 322', null, { s: shade(c1, -.3), w: 2 }),
+    S(circ(197, 304, 2.4), '#ffd23f', {})];
+  const sl = makeSleeves('long', c1, c2, { cuff: true });
+  return { torso, torsoA: [], upperArm: sl.upperArm, foreArm: sl.foreArm };
+});
+
+/* ---------- QUẦN / VÁY ---------- */
+const WAIST_D = 'M167 298 L233 298 L233 322 Q233 327 220 327 L180 327 Q167 327 167 322Z';
+const thighD = (w, L) => `M${-w} -4 Q${-w} -8 ${-w + 5} -8 L${w - 5} -8 Q${w} -8 ${w} -4 L${w - 1} ${L} L${-w + 1} ${L}Z`;
+const shinD = (w, L = 82) => `M${-w} -4 L${w} -4 L${w - 1} ${L} L${-w + 1} ${L}Z`;
+function makePants(o) {
+  const { c1, c2, len = 'long', w = 15 } = o;
+  const thL = len === 'short' ? 46 : 90;
+  const P = { thigh: layer(thighD(w, thL), c1, o.deco ? o.deco(c1, c2, 't') : []), shin: [], torsoB: layer(WAIST_D, c1, o.waist ? o.waist(c1, c2) : []) };
+  if (len !== 'short') {
+    P.shin = [...layer(shinD(w - 1), c1, o.deco ? o.deco(c1, c2, 's') : []), S(circ(0, -1, w - 3), c1, NS)];
+  }
+  return P;
+}
+const sideStripe = (c1, c2) => [S(rect(-17, -10, 6, 110), c2, NS)];
+reg('bottom', 'shorts', 'Quần đùi', 'denim', 'neon', ['#4a6fa5', '#ffffff'], (c1, c2) => makePants({ c1, c2, len: 'short', w: 16 }));
+reg('bottom', 'pants', 'Quần dài', 'earth', 'neon', ['#6b4a2f', '#ffffff'], (c1, c2) => makePants({ c1, c2 }));
+reg('bottom', 'jeans', 'Quần jean', 'denim', 'neon', ['#4a6fa5', '#ffe14d'], (c1, c2) => makePants({
+  c1, c2, w: 15,
+  deco: (a, b, part) => [S(rect(-15, part === 's' ? 66 : -10, 30, part === 's' ? 20 : 0), shade(a, -.15), NS), S(rect(7, -10, 2, 100), b, NS)].concat(part === 's' ? [S(rect(-20, 66, 40, 3), b, NS)] : []),
+  waist: (a, b) => [S(rect(167, 298, 66, 5), b, NS), S('M190 303 L190 322', null, { s: b, w: 2 }), S('M210 303 L210 322', null, { s: b, w: 2 }), S(circ(200, 311, 3), '#ffd23f', NS)]
+}));
+reg('bottom', 'sport', 'Quần thể thao', 'vivid', 'neon', ['#3a86ff', '#ffffff'], (c1, c2) => makePants({ c1, c2, deco: sideStripe, waist: (a, b) => [S(rect(167, 298, 66, 6), b, NS)] }));
+reg('bottom', 'legging', 'Quần legging', 'pastel', 'vivid', ['#d0c4ff', '#8338ec'], (c1, c2) => makePants({
+  c1, c2, w: 13,
+  deco: (a, b, part) => part === 's' ? [S(rect(-20, 62, 40, 6), b, NS), S(rect(-20, 72, 40, 6), b, NS)] : [S(starD(0, 50, 6, 2.6), b, NS)]
+}));
+function skirtShape(c1, c2, d, band, decos) {
+  return { skirt: layer(d, c1, (decos || []).concat(band ? [S(band, c2, NS)] : [])), torsoB: layer(WAIST_D, c1, []) };
+}
+reg('bottom', 'skirt', 'Váy ngắn', 'vivid', 'neon', ['#ef476f', '#ffe14d'], (c1, c2) =>
+  skirtShape(c1, c2, 'M166 298 L234 298 Q250 350 262 376 Q200 388 138 376 Q150 350 166 298Z', rect(100, 360, 200, 30)));
+reg('bottom', 'plaid', 'Váy caro', 'earth', 'neon', ['#a63446', '#ffffff'], (c1, c2) => {
+  const k = []; for (let x = 110; x < 300; x += 26) k.push(S(rect(x, 290, 8, 110), c2, { s: false, a: .55 }));
+  for (let y = 300; y < 400; y += 22) k.push(S(rect(110, y, 190, 7), c2, { s: false, a: .55 }));
+  return skirtShape(c1, c2, 'M166 298 L234 298 Q252 350 266 382 Q200 394 134 382 Q148 350 166 298Z', null, k);
+});
+reg('bottom', 'midi', 'Váy dài', 'pastel', 'vivid', ['#b4c9ff', '#3a86ff'], (c1, c2) => {
+  const k = []; for (let x = 130; x < 280; x += 22) k.push(S(rect(x, 300, 3, 150), shade(c1, -.12), NS));
+  return skirtShape(c1, c2, 'M166 298 L234 298 Q256 380 270 436 Q200 450 130 436 Q144 380 166 298Z', rect(100, 424, 200, 30), k);
+});
+reg('bottom', 'tutu', 'Váy múa ba lê', 'pastel', 'vivid', ['#ffc8dd', '#ff5d8f'], (c1, c2) => ({
+  skirt: [...layer('M166 298 L234 298 Q282 330 294 356 Q250 374 200 370 Q150 374 106 356 Q118 330 166 298Z', c2, []),
+    ...layer('M166 298 L234 298 Q272 326 282 346 Q242 362 200 358 Q158 362 118 346 Q128 326 166 298Z', c1, [S('M140 330 Q200 350 260 330', null, { s: shade(c1, -.15), w: 2 })])],
+  torsoB: [...layer(WAIST_D, c2, [])]
+}));
+
+/* ---------- ĐẦM / ÁO DÀI ---------- */
+function dotsDeco(x0, y0, x1, y1, step, r, col) {
+  const a = []; let row = 0;
+  for (let y = y0; y < y1; y += step * .85, row++) for (let x = x0 + (row % 2 ? step / 2 : 0); x < x1; x += step) a.push(S(circ(x, y, r), col, NS));
+  return a;
+}
+reg('dress', 'aline', 'Váy xòe', 'pastel', 'vivid', ['#ffc8dd', '#ff5d8f'], (c1, c2) => {
+  const b = makeTop({ c1, c2, hem: 324, trim: true, extra: (a, bb) => [S(rect(165, 290, 70, 13), bb, {})] });
+  b.skirt = layer('M166 298 L234 298 Q262 360 278 412 Q200 428 122 412 Q138 360 166 298Z', c1, [S(rect(100, 396, 200, 40), c2, NS)]);
+  return b;
+});
+reg('dress', 'polka', 'Đầm chấm bi', 'vivid', 'neon', ['#ef476f', '#ffffff'], (c1, c2) => {
+  const b = makeTop({ c1, c2, hem: 324, neck: 'boat', deco: (a, bb) => dotsDeco(160, 190, 240, 310, 22, 5, bb), decoArm: (a, bb) => dotsDeco(-14, -12, 14, 34, 16, 3.2, bb) });
+  b.skirt = layer('M166 298 L234 298 Q262 360 278 412 Q200 428 122 412 Q138 360 166 298Z', c1, dotsDeco(120, 304, 285, 425, 26, 6, c2));
+  return b;
+});
+reg('dress', 'princess', 'Váy công chúa', 'pastel', 'metal', ['#ffc6f0', '#ffd23f'], (c1, c2) => {
+  const b = makeTop({ c1, c2, sleeve: 'puff', hem: 324, neck: 'boat', trim: true, extra: (a, bb) => [S(rect(165, 288, 70, 15), bb, {}), S(starD(200, 296, 7, 3), '#ffffff', NS)] });
+  const stars = []; for (let i = 0; i < 9; i++) stars.push(S(starD(130 + (i % 3) * 70 + (i % 2) * 20, 330 + Math.floor(i / 3) * 40, 7, 3), '#ffffff', NS));
+  b.skirt = layer('M166 298 L234 298 Q304 352 320 446 Q200 476 80 446 Q96 352 166 298Z', c1, [...stars, S(rect(60, 428, 280, 60), c2, NS)]);
+  return b;
+});
+reg('dress', 'gown', 'Váy dạ hội', 'vivid', 'metal', ['#8338ec', '#ffd23f'], (c1, c2) => {
+  const b = makeTop({ c1, c2, sleeve: 'none', hem: 324, neck: 'boat', deco: (a, bb) => [S(starD(180, 230, 7, 3), bb, NS), S(starD(220, 260, 7, 3), bb, NS), S(starD(196, 280, 5, 2), bb, NS)] });
+  b.torso.unshift(S('M164 192 L236 192 L236 200 L164 200Z', shade(c1, 0), NS));
+  const stars = []; for (let i = 0; i < 12; i++) stars.push(S(starD(120 + (i % 4) * 54 + (Math.floor(i / 4) % 2) * 26, 330 + Math.floor(i / 4) * 44, 7, 3), c2, NS));
+  b.skirt = layer('M166 298 L234 298 Q290 380 304 484 Q200 506 96 484 Q110 380 166 298Z', c1, stars);
+  return b;
+});
+reg('dress', 'aodai', 'Áo dài', 'vivid', 'neon', ['#ff5d8f', '#ffffff'], (c1, c2) => {
+  const b = makeTop({ c1, c2, sleeve: 'long', hem: 322, neck: 'boat', cuff: false });
+  b.torsoA = [S('M180 168 Q200 176 220 168 L222 188 Q200 196 178 188Z', c1, {}), S(circ(200, 188, 3), c2, NS)];
+  const fl = []; for (let i = 0; i < 6; i++) { const cx = 200 + (i % 2 ? 10 : -10), cy = 340 + i * 24; fl.push(S(circ(cx, cy, 6), shade(c1, .4), NS), S(circ(cx, cy, 2.4), c2, NS)); }
+  b.skirt = layer('M176 298 L224 298 L236 488 Q200 496 164 488Z', c1, fl);
+  const pnts = makePants({ c1: c2, c2: c1, w: 14 });
+  b.thigh = pnts.thigh; b.shin = pnts.shin;
+  return b;
+});
+reg('dress', 'jumpsuit', 'Bộ liền thân', 'vivid', 'neon', ['#06d6a0', '#ffe14d'], (c1, c2) => {
+  const b = makeTop({ c1, c2, hem: 324, trim: true, extra: (a, bb) => [S(rect(165, 290, 70, 12), bb, {})] });
+  const pnts = makePants({ c1, c2, w: 15 });
+  b.thigh = pnts.thigh; b.shin = pnts.shin;
+  return b;
+});
+
+/* ---------- GIÀY ---------- */
+const SNEAKER = 'M-17 7 Q-19 -9 -8 -13 L8 -13 Q19 -9 17 7Z';
+const SOLE = 'M-18.5 7 L18.5 7 Q21 17 12 18 L-12 18 Q-21 17 -18.5 7Z';
+reg('shoes', 'sneaker', 'Giày thể thao', 'shoe', 'neon', ['#ff5d8f', '#ffffff'], (c1, c2) => ({
+  foot: [...layer(SNEAKER, c1, []), ...layer(SOLE, c2, []), S('M-11 2 Q0 -6 11 2', null, { s: shade(c1, -.3), w: 2.5 }), S('M-6 -7 L6 -7', null, { s: c2, w: 3 }), S('M-7 -3 L7 -3', null, { s: c2, w: 3 })]
+}));
+reg('shoes', 'hightop', 'Giày cổ cao', 'shoe', 'neon', ['#3a86ff', '#ffffff'], (c1, c2) => ({
+  shin: [...layer('M-13 52 L13 52 L12 86 L-12 86Z', c1, [S(rect(-14, 52, 28, 9), c2, NS)]), S(circ(0, 72, 5), c2, NS)],
+  foot: [...layer(SNEAKER, c1, []), ...layer(SOLE, c2, []), S('M-11 2 Q0 -6 11 2', null, { s: shade(c1, -.3), w: 2.5 })]
+}));
+reg('shoes', 'boot', 'Bốt', 'earth', 'neon', ['#6b4a2f', '#e9d28a'], (c1, c2) => ({
+  shin: [...layer('M-13 56 L13 56 L12 86 L-12 86Z', c1, [S(rect(-14, 56, 28, 10), c2, NS)])],
+  foot: [...layer('M-17 7 Q-19 -9 -8 -13 L8 -13 Q19 -9 17 7Z', c1, []), ...layer(SOLE, shade(c1, -.4), [])]
+}));
+reg('shoes', 'welly', 'Ủng đi mưa', 'rain', 'neon', ['#ffd60a', '#ffffff'], (c1, c2) => ({
+  shin: [...layer('M-15 20 L15 20 L14 86 L-14 86Z', c1, [S(rect(-10, 24, 4, 56), c2, { s: false, a: .65 })])],
+  foot: [...layer('M-17 7 Q-19 -9 -8 -13 L8 -13 Q19 -9 17 7Z', c1, []), ...layer(SOLE, shade(c1, -.3), [])]
+}));
+reg('shoes', 'sandal', 'Dép quai', 'shoe', 'vivid', ['#ff9f1c', '#8338ec'], (c1, c2) => ({
+  foot: [...layer('M-16 8 Q-17 15 -8 16 L8 16 Q17 15 16 8 Q16 1 8 -1 L-8 -1 Q-16 1 -16 8Z', c2, []),
+    ...layer('M-14 4 Q0 -5 14 4 L14 8 Q0 -1 -14 8Z', c1, []), ...layer('M-4 8 L4 8 L4 15 L-4 15Z', c1, [])]
+}));
+reg('shoes', 'ballet', 'Giày búp bê', 'pastel', 'vivid', ['#ffc8dd', '#ff5d8f'], (c1, c2) => ({
+  foot: [...layer('M-15 8 Q-17 -4 -6 -6 L6 -6 Q17 -4 15 8 Q0 16 -15 8Z', c1, []),
+    S('M0 -2 L-9 -8 L-9 2Z', c2, {}), S('M0 -2 L9 -8 L9 2Z', c2, {}), S(circ(0, -2, 3), c2, {})]
+}));
+
+/* ===== Tóc, mũ, kính, phụ kiện ===== */
+const FRINGE = 'M144 108 Q140 50 200 42 Q260 50 256 108 Q252 88 238 80 Q222 92 200 84 Q178 92 162 80 Q148 88 144 108Z';
+const HAIR_BASE = ell(200, 102, 59, 60);
+
+/* ---------- TÓC ---------- */
+reg('hair', 'short', 'Tóc ngắn', 'hair', null, ['#2a1c1a'], c => ({
+  hairB: [S(HAIR_BASE, c, {})],
+  hairF: [S('M143 114 Q136 48 200 41 Q264 48 257 114 Q256 86 244 74 Q226 92 196 80 Q168 84 156 98 Q146 100 143 114Z', c, {}),
+    S('M200 44 Q214 50 226 62', null, { s: shade(c, .25), w: 3 })]
+}));
+reg('hair', 'spiky', 'Tóc dựng', 'hair', null, ['#2a1c1a'], c => ({
+  hairB: [S(HAIR_BASE, c, {})],
+  hairF: [S('M143 112 L134 72 L156 84 L152 42 L178 64 L200 30 L222 64 L248 42 L244 84 L266 72 L257 112 Q252 92 240 84 Q220 94 200 86 Q180 94 160 84 Q148 92 143 112Z', c, {})]
+}));
+reg('hair', 'bob', 'Tóc bob', 'hair', null, ['#4a2f23'], c => ({
+  hairB: [S('M142 100 Q136 40 200 38 Q264 40 258 100 L264 176 Q264 192 248 192 L152 192 Q136 192 136 176Z', c, {})],
+  hairF: [S(FRINGE, c, {}), S('M144 100 L141 168 Q152 178 164 168 L160 100Z', c, {}), S('M256 100 L259 168 Q248 178 236 168 L240 100Z', c, {})]
+}));
+reg('hair', 'long', 'Tóc dài', 'hair', null, ['#2a1c1a'], c => ({
+  hairB: [S('M146 100 Q136 38 200 36 Q264 38 254 100 L266 262 Q268 300 240 302 L160 302 Q132 300 134 262Z', c, {})],
+  hairF: [S(FRINGE, c, {}), S('M145 96 Q134 132 142 170 L156 158 Q150 128 158 98Z', c, {}), S('M255 96 Q266 132 258 170 L244 158 Q250 128 242 98Z', c, {}),
+    S('M200 44 Q186 52 176 66', null, { s: shade(c, .25), w: 3 })]
+}));
+reg('hair', 'pigtail', 'Hai bím', 'hair', 'vivid', ['#8a5a3b', '#ff5d8f'], (c, c2) => ({
+  hairB: [S(HAIR_BASE, c, {}),
+    ...sym([S('M148 86 Q108 96 108 168 Q108 226 126 244 Q150 238 148 196 Q150 146 158 104Z', c, {}), S(circ(144, 90, 8), c2, {})])],
+  hairF: [S(FRINGE, c, {})]
+}));
+reg('hair', 'buns', 'Hai búi tóc', 'hair', 'vivid', ['#2a1c1a', '#ff5d8f'], (c, c2) => ({
+  hairB: [S(HAIR_BASE, c, {}), ...sym([S(circ(150, 52, 24), c, {}), S('M140 62 Q150 70 160 62', null, { s: c2, w: 6 })])],
+  hairF: [S(FRINGE, c, {})]
+}));
+reg('hair', 'topbun', 'Búi tóc cao', 'hair', 'vivid', ['#d9a441', '#3a86ff'], (c, c2) => ({
+  hairB: [S(HAIR_BASE, c, {}), S(circ(200, 26, 26), c, {}), S('M184 46 Q200 56 216 46', null, { s: c2, w: 7 })],
+  hairF: [S(FRINGE, c, {})]
+}));
+reg('hair', 'pony', 'Đuôi ngựa', 'hair', 'vivid', ['#c8502a', '#ffd60a'], (c, c2) => ({
+  hairB: [S(HAIR_BASE, c, {}), S('M236 62 Q298 52 306 126 Q312 186 274 218 Q290 160 270 122 Q256 94 232 84Z', c, {}), S(circ(238, 70, 7), c2, {})],
+  hairF: [S('M143 114 Q136 48 200 41 Q264 48 257 114 Q256 86 244 74 Q226 92 196 80 Q168 84 156 98 Q146 100 143 114Z', c, {})]
+}));
+reg('hair', 'curly', 'Tóc xoăn bồng', 'hair', null, ['#4a2f23'], c => ({
+  hairB: [S(circ(200, 82, 74), c, {}), S(circ(136, 100, 26), c, {}), S(circ(264, 100, 26), c, {}), S(circ(150, 44, 30), c, {}), S(circ(250, 44, 30), c, {}), S(circ(200, 24, 32), c, {})],
+  hairF: [S('M146 104 Q140 76 162 70 Q172 58 190 66 Q200 56 214 66 Q232 58 240 70 Q262 76 254 104 Q250 88 238 86 Q228 96 214 88 Q200 98 186 88 Q172 96 162 86 Q150 88 146 104Z', c, {})]
+}));
+reg('hair', 'braid', 'Bím tóc dài', 'hair', 'vivid', ['#f2d377', '#ef476f'], (c, c2) => {
+  const b = []; for (let i = 0; i < 6; i++) b.push(S(ell(268 + (i % 2 ? 4 : -2), 130 + i * 26, 13, 15), c, {}));
+  return { hairB: [S(HAIR_BASE, c, {}), S('M250 100 Q276 108 274 130Z', c, {}), ...b, S(circ(270, 276, 7), c2, {})], hairF: [S(FRINGE, c, {})] };
+});
+
+/* ---------- MŨ ---------- */
+reg('hat', 'cap', 'Mũ lưỡi trai', 'vivid', 'neon', ['#3a86ff', '#ffffff'], (c1, c2) => ({
+  hat: [...layer('M144 86 Q144 40 200 38 Q256 40 256 86 Q200 76 144 86Z', c1, [S(rect(196, 30, 8, 80), shade(c1, -.12), NS)]),
+    ...layer('M138 84 Q200 64 262 84 Q268 98 242 99 Q200 90 158 99 Q132 98 138 84Z', c2, []), S(circ(200, 40, 5), c2, {})]
+}));
+reg('hat', 'beanie', 'Mũ len', 'vivid', 'neon', ['#ff5d8f', '#ffffff'], (c1, c2) => ({
+  hat: [...layer('M144 90 Q138 36 200 32 Q262 36 256 90Z', c1, [S(rect(150, 40, 8, 70), shade(c1, -.12), NS), S(rect(180, 36, 8, 70), shade(c1, -.12), NS), S(rect(212, 36, 8, 70), shade(c1, -.12), NS), S(rect(242, 40, 8, 70), shade(c1, -.12), NS)]),
+    ...layer('M140 86 Q200 72 260 86 L258 104 Q200 91 142 104Z', c2, []), S(circ(200, 28, 15), c2, {})]
+}));
+reg('hat', 'sunhat', 'Mũ rộng vành', 'earth', 'vivid', ['#e9d28a', '#ff5d8f'], (c1, c2) => ({
+  hat: [...layer(ell(200, 84, 116, 26), c1, []), ...layer('M150 86 Q148 30 200 28 Q252 30 250 86Z', c1, []),
+    S('M150 82 Q200 94 250 82 L250 66 Q200 78 150 66Z', c2, {}), S(circ(232, 78, 9), '#ffffff', {}), S(circ(232, 78, 4), '#ffd60a', NS)]
+}));
+reg('hat', 'crown', 'Vương miện', 'metal', 'vivid', ['#ffd23f', '#ef476f'], (c1, c2) => ({
+  hat: [...layer('M152 78 L156 32 L178 56 L200 24 L222 56 L244 32 L248 78 Q200 90 152 78Z', c1, [S(rect(140, 68, 120, 6), shade(c1, -.18), NS)]),
+    S(circ(156, 34, 6), c2, {}), S(circ(200, 28, 7), c2, {}), S(circ(244, 34, 6), c2, {}), S(circ(200, 74, 5), '#7cd1ff', {})]
+}));
+reg('hat', 'bow', 'Nơ to', 'vivid', 'neon', ['#ff5d8f', '#ffffff'], (c1, c2) => ({
+  hat: [S('M236 58 L196 34 Q186 58 196 84Z', c1, {}), S('M236 58 L276 34 Q286 58 276 84Z', c1, {}), S(circ(236, 58, 9), c2, {})]
+}));
+reg('hat', 'band', 'Băng đô hoa', 'pastel', 'vivid', ['#ffc8dd', '#ffd60a'], (c1, c2) => {
+  const pet = []; for (let i = 0; i < 6; i++) { const a = i * 60 * RAD; pet.push(S(circ(232 + 11 * Math.cos(a), 58 + 11 * Math.sin(a), 8), '#ffffff', {})); }
+  return { hat: [line('M146 98 Q150 46 200 44 Q250 46 254 98', c1, 8, { ow: 5 }), ...pet, S(circ(232, 58, 7), c2, {})] };
+});
+reg('hat', 'cat', 'Tai mèo', 'vivid', 'pastel', ['#2a2a35', '#ffc8dd'], (c1, c2) => ({
+  hat: [S('M150 80 L140 20 L190 52Z', c1, {}), S('M250 80 L260 20 L210 52Z', c1, {}), S('M153 66 L148 36 L176 54Z', c2, NS), S('M247 66 L252 36 L224 54Z', c2, NS),
+    line('M146 98 Q150 46 200 44 Q250 46 254 98', c1, 8, { ow: 5 })]
+}));
+reg('hat', 'bunny', 'Tai thỏ', 'pastel', 'vivid', ['#ffffff', '#ffc8dd'], (c1, c2) => ({
+  hat: [S('M168 60 Q146 -30 178 -34 Q204 -26 192 56Z', c1, {}), S('M232 60 Q254 -30 222 -34 Q196 -26 208 56Z', c1, {}),
+    S('M174 50 Q160 -14 180 -20 Q194 -10 188 48Z', c2, NS), S('M226 50 Q240 -14 220 -20 Q206 -10 212 48Z', c2, NS),
+    line('M146 98 Q150 46 200 44 Q250 46 254 98', c1, 8, { ow: 5 })]
+}));
+reg('hat', 'party', 'Nón sinh nhật', 'vivid', 'neon', ['#8338ec', '#ffe14d'], (c1, c2) => ({
+  hat: [...layer('M166 76 L200 -10 L234 76 Q200 86 166 76Z', c1, [S('M150 20 L260 44 L260 54 L150 30Z', c2, NS), S('M150 44 L260 68 L260 78 L150 54Z', c2, NS)]), S(circ(200, -10, 11), c2, {})]
+}));
+
+/* ---------- KÍNH ---------- */
+const eyeX = ch => { const m = faceM(ch); return [200 - m.ex, 200 + m.ex, m.ey]; };
+reg('glasses', 'round', 'Kính tròn', 'frame', 'lens', ['#22222a', '#ffffff'], (c1, c2, ch) => {
+  const [lx, rx, y] = eyeX(ch);
+  return { glasses: [S(circ(lx, y, 17), c2, { s: c1, w: 4, a: .35 }), S(circ(rx, y, 17), c2, { s: c1, w: 4, a: .35 }),
+    S(circ(lx, y, 17), null, { s: c1, w: 4 }), S(circ(rx, y, 17), null, { s: c1, w: 4 }),
+    S(`M${lx + 17} ${y} Q200 ${y - 6} ${rx - 17} ${y}`, null, { s: c1, w: 4 }), S(`M${lx - 17} ${y} L146 ${y - 4}`, null, { s: c1, w: 3 }), S(`M${rx + 17} ${y} L254 ${y - 4}`, null, { s: c1, w: 3 })] };
+});
+reg('glasses', 'sun', 'Kính râm', 'frame', 'lens', ['#ff5d8f', '#22222a'], (c1, c2, ch) => {
+  const [lx, rx, y] = eyeX(ch);
+  const L = x => `M${x - 19} ${y - 11} L${x + 19} ${y - 11} L${x + 18} ${y + 6} Q${x + 14} ${y + 17} ${x} ${y + 17} Q${x - 14} ${y + 17} ${x - 18} ${y + 6}Z`;
+  return { glasses: [S(L(lx), c2, { s: c1, w: 4 }), S(L(rx), c2, { s: c1, w: 4 }), S(`M${lx + 19} ${y - 8} L${rx - 19} ${y - 8}`, null, { s: c1, w: 4 }),
+    S(`M${lx - 12} ${y - 5} L${lx - 5} ${y - 5}`, null, { s: '#ffffff', w: 3, a: .6 }), S(`M${rx - 12} ${y - 5} L${rx - 5} ${y - 5}`, null, { s: '#ffffff', w: 3, a: .6 }),
+    S(`M${lx - 19} ${y - 8} L146 ${y - 6}`, null, { s: c1, w: 3 }), S(`M${rx + 19} ${y - 8} L254 ${y - 6}`, null, { s: c1, w: 3 })] };
+});
+reg('glasses', 'heart', 'Kính trái tim', 'frame', 'lens', ['#ff5d8f', '#ffb3d9'], (c1, c2, ch) => {
+  const [lx, rx, y] = eyeX(ch);
+  return { glasses: [S(heartD(lx, y + 3, 1.55), c2, { s: c1, w: 4 }), S(heartD(rx, y + 3, 1.55), c2, { s: c1, w: 4 }), S(`M${lx + 14} ${y - 8} Q200 ${y - 14} ${rx - 14} ${y - 8}`, null, { s: c1, w: 4 })] };
+});
+reg('glasses', 'star', 'Kính ngôi sao', 'frame', 'lens', ['#ffd60a', '#7cd1ff'], (c1, c2, ch) => {
+  const [lx, rx, y] = eyeX(ch);
+  return { glasses: [S(starD(lx, y + 1, 22, 11), c2, { s: c1, w: 4 }), S(starD(rx, y + 1, 22, 11), c2, { s: c1, w: 4 }), S(`M${lx + 12} ${y} Q200 ${y - 6} ${rx - 12} ${y}`, null, { s: c1, w: 4 })] };
+});
+
+/* ---------- PHỤ KIỆN ---------- */
+reg('extra', 'cape', 'Áo choàng', 'vivid', 'metal', ['#ef476f', '#ffd23f'], (c1, c2) => ({
+  back: [...layer('M166 186 Q128 300 108 446 Q200 478 292 446 Q272 300 234 186Z', c1, [S('M200 190 Q196 330 200 470', null, { s: shade(c1, -.18), w: 4 })])],
+  torsoA: [S(circ(176, 188, 6), c2, {}), S(circ(224, 188, 6), c2, {}), S('M176 188 Q200 202 224 188', null, { s: c2, w: 3 })]
+}));
+reg('extra', 'fairy', 'Cánh tiên', 'pastel', 'vivid', ['#a5ecff', '#ff5d8f'], (c1, c2) => {
+  const half = [S('M172 204 Q88 96 56 160 Q54 228 172 250Z', c1, { a: .85 }), S('M174 246 Q112 262 112 330 Q150 336 180 282Z', c1, { a: .85 }),
+    S('M168 214 Q110 150 80 176', null, { s: c2, w: 2 }), S('M170 230 Q110 210 76 196', null, { s: c2, w: 2 })];
+  return { back: sym(half) };
+});
+reg('extra', 'angel', 'Cánh thiên thần', 'neon', 'pastel', ['#ffffff', '#a5ecff'], (c1, c2) => {
+  const half = [S('M172 198 Q70 84 36 190 Q60 228 92 220 Q84 262 124 262 Q132 296 176 284Z', c1, {}), S('M150 210 Q96 170 70 196', null, { s: c2, w: 3 }), S('M156 238 Q110 218 92 240', null, { s: c2, w: 3 })];
+  return { back: sym(half) };
+});
+reg('extra', 'backpack', 'Ba lô', 'vivid', 'neon', ['#3a86ff', '#ffe14d'], (c1, c2) => ({
+  back: [...layer('M160 204 Q140 204 140 224 L140 304 Q140 324 160 324 L240 324 Q260 324 260 304 L260 224 Q260 204 240 204Z', c1, []),
+    S('M148 268 L172 268 L172 308 L148 308Z', c2, {}), S('M228 268 L252 268 L252 308 L228 308Z', c2, {})],
+  torsoA: [S('M172 182 L184 182 L190 304 L176 304Z', c2, {}), S('M216 182 L228 182 L224 304 L210 304Z', c2, {})]
+}));
+reg('extra', 'scarf', 'Khăn quàng', 'vivid', 'neon', ['#ef476f', '#ffffff'], (c1, c2) => ({
+  torsoA: [S('M168 176 Q200 198 232 176 L236 198 Q200 220 164 198Z', c1, {}),
+    ...layer('M212 196 L234 198 L244 262 L220 258Z', c1, [S(rect(200, 220, 60, 8), c2, NS), S(rect(200, 238, 60, 8), c2, NS)])]
+}));
+reg('extra', 'bowtie', 'Nơ cổ', 'vivid', 'neon', ['#8338ec', '#ffffff'], (c1, c2) => ({
+  torsoA: [S('M200 192 L176 180 Q170 192 176 206Z', c1, {}), S('M200 192 L224 180 Q230 192 224 206Z', c1, {}), S(circ(200, 192, 6), c2, {})]
+}));
+reg('extra', 'necklace', 'Vòng cổ', 'metal', 'vivid', ['#ffffff', '#ff5d8f'], (c1, c2) => {
+  const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, x = (1 - t) * (1 - t) * 178 + 2 * t * (1 - t) * 200 + t * t * 222, y = (1 - t) * (1 - t) * 178 + 2 * t * (1 - t) * 216 + t * t * 178; pts.push(S(circ(x, y, 4.2), c1, {})); }
+  return { torsoA: [...pts, S(heartD(200, 207, .85), c2, {})] };
+});
+
+/* ===== Nhân vật: trạng thái, ghép trang phục, vẽ khung xương ===== */
+function newChar() {
+  return {
+    name: 'Bé Mây', skin: '#f7cda5', eyeColor: '#4a3426', eyeStyle: 1,
+    faceMode: 'cartoon', facePhoto: null, faceSkin: null, syncSkin: true,
+    sel: {
+      hair: { id: 'long', c1: '#2a1c1a', c2: null },
+      top: { id: 'tee', c1: '#ff5d8f', c2: '#ffffff' },
+      bottom: { id: 'jeans', c1: '#4a6fa5', c2: '#ffe14d' },
+      dress: null,
+      shoes: { id: 'sneaker', c1: '#ffffff', c2: '#ff5d8f' },
+      hat: null, glasses: null, extra: null
+    }
+  };
+}
+const SLOT_ORDER = ['hair', 'top', 'bottom', 'dress', 'shoes', 'hat', 'glasses', 'extra'];
+const PART_KEYS = ['back', 'hairB', 'thigh', 'shin', 'foot', 'skirt', 'torsoB', 'torso', 'torsoA', 'upperArm', 'foreArm', 'hairF', 'glasses', 'hat'];
+const findItem = (slot, id) => ITEMS[slot].find(i => i.id === id);
+const touch = ch => { ch._parts = null; };
+
+function mergeParts(dst, src) { for (const k in src) if (dst[k]) dst[k].push(...src[k]); }
+function getParts(ch) {
+  if (ch._parts) return ch._parts;
+  const P = {}; PART_KEYS.forEach(k => P[k] = []);
+  mergeParts(P, findItem('top', 'tank').make('#f4f0fa', '#ffffff'));
+  mergeParts(P, findItem('bottom', 'shorts').make('#f4f0fa', '#ffffff'));
+  const use = slot => {
+    const s = ch.sel[slot]; if (!s) return;
+    const it = findItem(slot, s.id); if (!it) return;
+    mergeParts(P, it.make(s.c1, s.c2, ch));
+  };
+  use('hair');
+  if (ch.sel.dress) use('dress'); else { use('top'); use('bottom'); }
+  use('shoes'); use('glasses'); use('hat'); use('extra');
+  ch._parts = P;
+  return P;
+}
+function loadFace(ch) {
+  ch._img = null;
+  if (!ch.facePhoto) return;
+  const im = new Image();
+  im.onload = () => { ch._img = im; touch(ch); if (typeof App !== 'undefined' && App.screen === 'create') renderPanel(); };
+  im.src = ch.facePhoto;
+}
+function hairColor(ch) { const h = ch.sel.hair; return h ? h.c1 : null; }
+
+/* ===== Tư thế ===== */
+const POSE0 = { x: 0, y: 0, rot: 0, lean: 0, head: 0, hy: 0, aL: 8, eL: 6, aR: 8, eR: 6, hL: 3, kL: 0, lfL: 0, hR: 3, kR: 0, lfR: 0, sx: 1, sq: 0, hair: 0, skirt: 0, flare: 0, back: 0, handL: 'open', handR: 'open' };
+const mkPose = o => Object.assign({}, POSE0, o || {});
+function blendPose(cur, tgt, k) {
+  for (const key in POSE0) {
+    const v = POSE0[key];
+    if (typeof v === 'number') cur[key] += ((tgt[key] == null ? v : tgt[key]) - cur[key]) * k;
+    else cur[key] = tgt[key] == null ? v : tgt[key];
+  }
+}
+function groundOffset(p) {
+  const a = (h, k, lf) => 316 + 88 * (1 - .38 * lf) * Math.cos(h * RAD) + 82 * (1 - .2 * lf) * Math.cos((h + k) * RAD);
+  return Math.max(0, SK.ankleY - Math.max(a(p.hL, p.kL, p.lfL), a(p.hR, p.kR, p.lfR)));
+}
+
+/* ===== Vẽ nhân vật ===== */
+const HS = 1.14; // đầu to hơn một chút cho dễ thương
+function drawLeg(ctx, P, skin, side, h, k, lf) {
+  const [hx, hy] = side < 0 ? SK.hipL : SK.hipR;
+  ctx.save(); ctx.translate(hx, hy); if (side > 0) ctx.scale(-1, 1); ctx.rotate(h * RAD);
+  const ts = 1 - .38 * lf, ss = 1 - .2 * lf;
+  ctx.save(); ctx.scale(1, ts);
+  drawShapes(ctx, [line('M0 0L0 86', skin, 26), ...P.thigh]);
+  ctx.restore();
+  ctx.translate(0, SK.thigh * ts); ctx.rotate(k * RAD);
+  ctx.save(); ctx.scale(1, ss);
+  drawShapes(ctx, [line('M0 0L0 80', skin, 23), ...P.shin]);
+  ctx.restore();
+  ctx.translate(0, SK.shin * ss); ctx.rotate(-(h + k) * RAD * .8);
+  ctx.translate(-2, 0); ctx.scale(1.18, 1.18);
+  drawShapes(ctx, [S(ell(0, 6, 15, 10), skin, {}), ...P.foot]);
+  ctx.restore();
+}
+function drawHand(ctx, skin, kind) {
+  if (kind === 'peace') {
+    drawShapes(ctx, [S(ell(-3.5, 76, 3.8, 11), skin, { w: 2.4 }), S(ell(4.5, 76, 3.8, 11), skin, { w: 2.4 })]);
+  }
+  drawShapes(ctx, [S(circ(0, 60, 11), skin, {})]);
+  if (kind === 'fist') drawShapes(ctx, [S('M-5 56 Q0 62 5 56', null, { s: shade(skin, -.3), w: 2 })]);
+}
+function drawArm(ctx, P, skin, side, a, e, hand) {
+  const [sx, sy] = side < 0 ? SK.shL : SK.shR;
+  ctx.save(); ctx.translate(sx, sy); if (side > 0) ctx.scale(-1, 1); ctx.rotate(a * RAD);
+  drawShapes(ctx, [line('M0 0L0 58', skin, 20), ...P.upperArm]);
+  ctx.translate(0, SK.upper); ctx.rotate(e * RAD);
+  drawShapes(ctx, [line('M0 0L0 52', skin, 18), ...P.foreArm]);
+  drawHand(ctx, skin, hand);
+  ctx.restore();
+}
+
+function drawChar(ctx, ch, p, E, t, o) {
+  o = o || {};
+  const P = getParts(ch), skin = ch.skin;
+  const gy = o.noGround ? 0 : groundOffset(p);
+  if (o.shadow !== false) {
+    const air = clamp(-p.y / 160, 0, .6);
+    ctx.save(); ctx.translate(200 + p.x, SK.floor + 4); ctx.scale(1 - air * .5, 1);
+    ctx.fillStyle = `rgba(40,20,70,${.22 - air * .1})`; ctx.beginPath(); ctx.ellipse(0, 0, 92, 15, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(p.x, p.y + gy);
+  ctx.translate(200, SK.floor); ctx.scale(Math.max(.14, Math.abs(p.sx)) * (1 + p.sq * .6), 1 - p.sq); ctx.translate(-200, -SK.floor);
+  ctx.translate(200, 316); ctx.rotate(p.rot * RAD); ctx.translate(-200, -316);
+  const torsoT = () => { ctx.translate(200, 318); ctx.rotate(p.lean * RAD); ctx.translate(-200, -318); };
+  const headT = () => { ctx.translate(200, 168 + p.hy + (E.hy || 0)); ctx.rotate((p.head + (E.tilt || 0)) * RAD); ctx.scale(HS, HS); ctx.translate(-200, -168); };
+  // lớp sau: áo choàng, cánh, tóc sau
+  ctx.save(); torsoT();
+  drawShapes(ctx, P.back);
+  ctx.save(); ctx.translate(200, 168); ctx.rotate((p.head * .5 + p.hair) * RAD); ctx.scale(HS, HS); ctx.translate(-200, -168);
+  drawShapes(ctx, P.hairB); ctx.restore();
+  ctx.restore();
+  // chân
+  drawLeg(ctx, P, skin, -1, p.hL, p.kL, p.lfL);
+  drawLeg(ctx, P, skin, 1, p.hR, p.kR, p.lfR);
+  // váy
+  if (P.skirt.length) {
+    ctx.save(); ctx.translate(200, 300); ctx.transform(1 + p.flare, 0, p.skirt * .012, 1, 0, 0); ctx.translate(-200, -300);
+    drawShapes(ctx, P.skirt); ctx.restore();
+  }
+  // thân
+  ctx.save(); torsoT();
+  drawShapes(ctx, [line('M200 158L200 186', skin, 20, { ow: 5 })]);
+  drawShapes(ctx, [S('M164 190 Q162 180 176 180 L224 180 Q238 180 236 190 L233 312 Q233 324 220 324 L180 324 Q167 324 167 312Z', skin, {})]);
+  drawShapes(ctx, P.torsoB); drawShapes(ctx, P.torso); drawShapes(ctx, P.torsoA);
+  // đầu
+  ctx.save(); headT(); drawHead(ctx, P, ch, p, E, t); ctx.restore();
+  // tay
+  drawArm(ctx, P, skin, -1, p.aL, p.eL, p.handL);
+  drawArm(ctx, P, skin, 1, p.aR, p.eR, p.handR);
+  ctx.restore();
+  ctx.restore();
+}
+
+/* ===== Khuôn mặt ===== */
+const DK = '#2d2033';
+function eyeLocal(ctx, kind, style, col, blink, look, skin, t) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (blink > .85 && (kind === 'open' || kind === 'wide' || kind === 'angry' || kind === 'sad')) kind = 'closed';
+  const lx = look ? look[0] : 0, ly = look ? look[1] : 0;
+  const arc = (d, w) => { ctx.strokeStyle = DK; ctx.lineWidth = w || 4; ctx.stroke(P2D(d)); };
+  const fillP = (d, f, s, w) => { if (f) { ctx.fillStyle = f; ctx.fill(P2D(d)); } if (s) { ctx.strokeStyle = s; ctx.lineWidth = w || 2.5; ctx.stroke(P2D(d)); } };
+  const openEye = (sy) => {
+    ctx.save(); ctx.scale(1, sy);
+    if (style === 1) {
+      fillP(ell(0, 0, 11, 12.5), '#ffffff', DK, 2.5);
+      ctx.save(); ctx.clip(P2D(ell(0, 0, 11, 12.5)));
+      fillP(circ(lx, ly, 7.8), col); fillP(circ(lx, ly, 3.8), DK);
+      ctx.restore();
+      fillP(circ(lx - 2.5, ly - 3, 2.8), '#ffffff');
+    } else if (style === 2) {
+      fillP(ell(0, 0, 8.5, 12.5), DK);
+      fillP(ell(lx * .5, 3 + ly * .5, 6, 7.5), col);
+      fillP(circ(lx * .5 - 2.5, ly * .5 - 3, 3), '#ffffff');
+      ctx.strokeStyle = DK; ctx.lineWidth = 2.6;
+      for (const [a, b, c, d] of [[-6, -11, -13, -14], [-8, -6, -15, -7], [-4, -12, -9, -17]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+    } else if (style === 3) {
+      fillP(circ(lx * .5, ly * .5, 5.6), DK); fillP(circ(lx * .5 - 1.6, ly * .5 - 1.8, 1.8), '#ffffff');
+    } else {
+      fillP(ell(lx * .4, ly * .4, 8, 10), DK); fillP(circ(lx * .4 - 2.4, ly * .4 - 3.4, 3), '#ffffff'); fillP(circ(lx * .4 + 3, ly * .4 + 3, 1.5), '#ffffff');
+    }
+    ctx.restore();
+  };
+  switch (kind) {
+    case 'open': openEye(1 - blink * .9); break;
+    case 'wide':
+      fillP(ell(0, 0, 12, 13.5), '#ffffff', DK, 2.5); fillP(circ(lx * .6, ly * .6, 4.2), DK); fillP(circ(lx * .6 - 1.5, ly * .6 - 1.5, 1.4), '#ffffff'); break;
+    case 'happy': arc('M-9.5 3 Q0 -9 9.5 3', 4.2); break;
+    case 'closed': arc('M-9.5 -1 Q0 7 9.5 -1', 4); break;
+    case 'angry':
+      openEye(.82);
+      fillP('M-16 -17 L16 -17 L16 1 L-16 -10Z', skin);
+      arc('M-14 -10 L15 1', 3.4); break;
+    case 'sad':
+      openEye(.9);
+      fillP('M-16 -17 L16 -17 L16 -11 L-16 -1Z', skin);
+      arc('M-14 -2 L15 -11', 3);
+      fillP(ell(2, 2, 3, 2.2), '#ffffff'); break;
+    case 'hearts': {
+      const s = 1.15 + .12 * Math.sin(t * 9);
+      ctx.save(); ctx.scale(s, s); fillP(heartD(0, 1, 1.05), '#ff3d6e', '#b0123a', 2); fillP(circ(-4, -4, 2), '#ffffff'); ctx.restore(); break;
+    }
+    case 'shiny':
+      fillP(ell(0, 0, 10, 12), DK); fillP(circ(-3, -4, 4.2), '#ffffff'); fillP(circ(3.5, 3, 2.2), '#ffffff'); fillP(starD(4, -5, 3.4, 1.4, 4, 0), '#ffe14d'); break;
+    case 'none': break;
+  }
+}
+function browLocal(ctx, kind, hi) {
+  ctx.strokeStyle = '#3a2a33'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  const d = {
+    normal: 'M-9 -19 Q0 -23 9 -19', up: 'M-9 -26 Q0 -31 9 -26', angry: 'M-11 -25 L11 -15', sad: 'M-11 -14 L11 -24',
+    worried: 'M-11 -20 L11 -29', proud: 'M-10 -22 Q0 -28 10 -21'
+  }[kind];
+  if (!d) return;
+  ctx.stroke(P2D(d));
+}
+function mouthDraw(ctx, kind, t, amt) {
+  const dk = DK, red = '#7a1f35';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const st = (d, w, c) => { ctx.strokeStyle = c || dk; ctx.lineWidth = w || 4; ctx.stroke(P2D(d)); };
+  const fl = (d, f, s, w) => { ctx.fillStyle = f; ctx.fill(P2D(d)); if (s) { ctx.strokeStyle = s; ctx.lineWidth = w || 3; ctx.stroke(P2D(d)); } };
+  switch (kind) {
+    case 'smile': st('M188 134 Q200 148 212 134', 4); break;
+    case 'sing': {
+      const m = amt == null ? .5 : amt, b = 134 + 6 + m * 16;
+      fl(`M184 132 Q200 ${131 + m * 3} 216 132 Q214 ${b} 200 ${b} Q186 ${b} 184 132Z`, red, dk, 3.4);
+      if (m > .35) fl(ell(200, b - 4, 8, 4.5 * Math.min(1, m + .2)), '#ff7a93');
+      break;
+    }
+    case 'grin':
+      fl('M183 132 Q200 135 217 132 Q214 156 200 156 Q186 156 183 132Z', red, dk, 3.4);
+      fl('M186 133 Q200 136 214 133 L213 141 Q200 144 187 141Z', '#ffffff'); fl(ell(200, 151, 8, 4.5), '#ff7a93'); break;
+    case 'laugh':
+      fl('M180 130 Q200 134 220 130 Q216 162 200 162 Q184 162 180 130Z', red, dk, 3.4);
+      fl('M184 132 Q200 136 216 132 L215 142 Q200 146 185 142Z', '#ffffff'); fl(ell(200, 156, 10, 5.5), '#ff7a93'); break;
+    case 'o': fl(ell(200, 143, 8.5, 11.5), red, dk, 3.4); break;
+    case 'frown': st('M187 148 Q200 135 213 148', 4); break;
+    case 'wobble': st('M185 146 Q192.5 138 200 146 T215 146', 3.8); break;
+    case 'tongue': {
+      fl('M184 134 Q200 152 216 134Z', red, dk, 3.4);
+      const w = Math.sin(t * 7) * 2;
+      ctx.save(); ctx.translate(200, 142); ctx.rotate(w * RAD * 2);
+      fl('M-8 0 L-8 11 Q0 26 8 11 L8 0Z', '#ff7a93', dk, 3); st('M0 4 L0 16', 2, '#c2415e');
+      ctx.restore(); break;
+    }
+    case 'smirk': st('M189 141 Q204 147 214 134', 4); break;
+    case 'smirkbig': st('M186 138 Q202 152 216 130', 4.4); break;
+    case 'kiss': fl(ell(200, 142, 5.5, 6.5), '#ff5c7a', dk, 3); st('M196 142 L204 142', 2, '#a2284a'); break;
+    case 'wail':
+      fl('M183 150 Q200 128 217 150 Q200 156 183 150Z', red, dk, 3.4); fl(ell(200, 148, 8, 3.6), '#ff7a93'); break;
+    case 'grit':
+      fl('M185 138 Q200 132 215 138 L213 151 Q200 156 187 151Z', '#ffffff', dk, 3.4);
+      st('M193 135 L193 154', 2.2); st('M200 134 L200 155', 2.2); st('M207 135 L207 154', 2.2); st('M186 145 Q200 148 214 145', 2.2); break;
+    case 'sleep': fl(ell(200, 143, 4.5, 5.5), red, dk, 3); break;
+    case 'wsmile': st('M186 142 Q193 134 200 142 T214 142', 3.6); break;
+    case 'flat': st('M190 142 L210 142', 4); break;
+  }
+}
+
+const EXPR = {
+  smile: { label: 'Mỉm cười', icon: '🙂', eyes: 'open', brow: 'normal', mouth: 'smile', blush: .25 },
+  happy: { label: 'Vui vẻ', icon: '😄', eyes: 'happy', brow: 'up', mouth: 'grin', blush: .4, pose: 'cheer' },
+  laugh: { label: 'Cười lớn', icon: '😆', eyes: 'happy', brow: 'up', mouth: 'laugh', blush: .4, fx: ['laugh'] },
+  wink: { label: 'Nháy mắt', icon: '😉', eyes: 'open', eyeR: 'happy', brow: 'up', mouth: 'smirkbig', blush: .3, pose: 'wave', fx: ['sparkles'] },
+  tongue: { label: 'Lè lưỡi', icon: '😜', eyes: 'open', eyeR: 'happy', brow: 'up', mouth: 'tongue', blush: .3, pose: 'peace', tilt: 5 },
+  kiss: { label: 'Hôn gió', icon: '😘', eyes: 'open', eyeR: 'happy', brow: 'normal', mouth: 'kiss', blush: .5, fx: ['hearts'], pose: 'wave' },
+  love: { label: 'Yêu thích', icon: '😍', eyes: 'hearts', brow: 'up', mouth: 'grin', blush: .55, fx: ['hearts'], pose: 'cheeks' },
+  cool: { label: 'Ngầu', icon: '😎', eyes: 'none', cool: true, brow: 'none', mouth: 'smirk', pose: 'peace', fx: ['sparkles'] },
+  proud: { label: 'Tự hào', icon: '😌', eyes: 'shiny', brow: 'proud', mouth: 'smirkbig', blush: .3, tilt: -4, hy: -3, fx: ['sparkles', 'glow'], pose: 'hips' },
+  shy: { label: 'Xấu hổ', icon: '😳', eyes: 'open', look: [-5, 5], brow: 'worried', mouth: 'wsmile', blush: 1, fx: ['sweat', 'shyLines'], pose: 'cover', tilt: 4 },
+  surprised: { label: 'Ngạc nhiên', icon: '😲', eyes: 'wide', brow: 'up', mouth: 'o', blush: .1, fx: ['wow'], pose: 'cheeks' },
+  scared: { label: 'Sợ hãi', icon: '😱', eyes: 'wide', brow: 'worried', mouth: 'wobble', fx: ['sweat', 'bluetint'], shake: 1.6, pose: 'cheeks' },
+  sad: { label: 'Buồn', icon: '😢', eyes: 'sad', brow: 'sad', mouth: 'frown', fx: ['tear1'], hy: 3, pose: 'stand' },
+  cry: { label: 'Khóc', icon: '😭', eyes: 'closed', brow: 'sad', mouth: 'wail', fx: ['tears'], hy: 3, shake: .7, pose: 'cover' },
+  angry: { label: 'Tức giận', icon: '😠', eyes: 'angry', brow: 'angry', mouth: 'grit', fx: ['anger', 'redtint', 'steam'], shake: .9, pose: 'hips' },
+  sleepy: { label: 'Buồn ngủ', icon: '😴', eyes: 'closed', brow: 'normal', mouth: 'sleep', fx: ['zzz', 'bubble'], tilt: 7, hy: 2, pose: 'stand' }
+};
+
+function emoji(ctx, ch, str, x, y, size, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.font = `${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); ctx.restore();
+}
+function drawFx(ctx, ch, E, t) {
+  const fx = E.def.fx; if (!fx) return;
+  const m = faceM(ch), ey = m.ey;
+  for (const f of fx) {
+    switch (f) {
+      case 'redtint': ctx.save(); ctx.clip(P2D(ell(200, 108, 56, 60))); ctx.fillStyle = `rgba(255,50,40,${.2 + .06 * Math.sin(t * 10)})`; ctx.fillRect(130, 40, 140, 140); ctx.restore(); break;
+      case 'bluetint': ctx.save(); ctx.clip(P2D(ell(200, 108, 56, 60))); ctx.fillStyle = 'rgba(110,200,255,.28)'; ctx.fillRect(130, 40, 140, 140); ctx.restore(); break;
+      case 'anger': emoji(ctx, ch, '💢', 246, 58, 34 + 4 * Math.sin(t * 12)); break;
+      case 'steam': { const k = frac(t * 1.4); emoji(ctx, ch, '💨', 128 - k * 10, 90 - k * 22, 28, 1 - k); emoji(ctx, ch, '💨', 272 + k * 10, 90 - k * 22, 28, 1 - k); break; }
+      case 'sweat': emoji(ctx, ch, '💧', 252, 82 + 3 * Math.sin(t * 3), 26); break;
+      case 'tear1': { const k = frac(t * .7); emoji(ctx, ch, '💧', 200 + m.ex + 4, ey + 12 + k * 30, 22, 1 - k * .6); break; }
+      case 'tears':
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const k = frac(t * 1.2 + i / 3); emoji(ctx, ch, '💧', 200 + s * (m.ex + 8) + s * k * 6, ey + 10 + k * 46, 22 - k * 6, 1 - k * .7); }
+        break;
+      case 'zzz':
+        for (let i = 0; i < 3; i++) { const k = frac(t * .5 + i / 3); ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = '#5b6bff'; ctx.font = `700 ${18 + i * 6}px "Trebuchet MS",sans-serif`; ctx.fillText('Z', 262 + k * 24, 70 - k * 50); ctx.restore(); }
+        break;
+      case 'bubble': { const k = .5 + .5 * Math.sin(t * 2.2); ctx.save(); ctx.globalAlpha = .6; ctx.fillStyle = '#bfe9ff'; ctx.strokeStyle = '#6aa8d8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(211, m.my - 12, 4 + k * 9, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); break; }
+      case 'hearts':
+        for (let i = 0; i < 3; i++) { const k = frac(t * .6 + i / 3); emoji(ctx, ch, '💖', 120 + i * 80 + Math.sin(t * 3 + i) * 8, 90 - k * 90, 26, 1 - k); }
+        break;
+      case 'sparkles':
+        for (let i = 0; i < 4; i++) { const pos = [[132, 56], [270, 70], [140, 150], [262, 142]][i]; const k = .6 + .4 * Math.sin(t * 5 + i * 1.7); emoji(ctx, ch, '✨', pos[0], pos[1], 26 * k, k); }
+        break;
+      case 'glow': ctx.save(); ctx.globalAlpha = .25 + .1 * Math.sin(t * 4); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(200, 108, 70, 74, 0, 0, TAU); ctx.stroke(); ctx.restore(); break;
+      case 'laugh': for (let i = 0; i < 2; i++) { const k = frac(t * 1.5 + i * .5); emoji(ctx, ch, '💦', i ? 268 : 132, 60 - k * 10, 20, 1 - k); } break;
+      case 'wow': emoji(ctx, ch, '❗', 262, 56 + 3 * Math.sin(t * 10), 30); break;
+      case 'shyLines':
+        ctx.save(); ctx.strokeStyle = '#ff4d79'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = 200 + s * 38 + (i - 1) * 7; ctx.beginPath(); ctx.moveTo(x - 2, m.cy + 4); ctx.lineTo(x + 3, m.cy - 3); ctx.stroke(); }
+        ctx.restore(); break;
+    }
+  }
+}
+function drawHead(ctx, P, ch, p, E, t) {
+  const skin = ch.skin, def = E.def, photo = ch.faceMode === 'photo' && ch._img;
+  const hc = hairColor(ch);
+  // tai
+  drawShapes(ctx, [S(circ(145, 114, 10), skin, {}), S(circ(255, 114, 10), skin, {}), S(circ(146, 114, 5), shade(skin, -.12), NS), S(circ(254, 114, 5), shade(skin, -.12), NS)]);
+  const HEAD = ell(200, 108, 56, 60);
+  if (p.back) {
+    drawShapes(ctx, [S(HEAD, hc || shade(skin, -.2), {})]);
+    drawShapes(ctx, P.hat); return;
+  }
+  const sh = def.shake ? Math.sin(t * 40) * def.shake : 0;
+  if (sh) ctx.translate(sh, 0);
+  drawShapes(ctx, [S(HEAD, skin, {})]);
+  const m = faceM(ch);
+  const patchCol = ch.faceSkin || skin;
+  if (photo) {
+    ctx.save(); ctx.clip(P2D(HEAD)); ctx.drawImage(ch._img, 144, 48, 112, 120); ctx.restore();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(P2D(HEAD));
+  } else {
+    // mũi, má hồng
+    drawShapes(ctx, [S('M197 124 Q200 128 203 124', null, { s: shade(skin, -.3), w: 2.4 })]);
+  }
+  const blushA = def.blush || 0;
+  if (blushA > 0) {
+    ctx.save(); ctx.globalAlpha = Math.min(.8, blushA * .75); ctx.fillStyle = '#ff6f91';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(200 + s * 35, m.cy + 4, 11, 6.5, 0, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  // mắt + lông mày
+  const blink = (E.blink || 0), look = def.look || E.look || null;
+  const eyesK = [def.eyes, def.eyeR || def.eyes]; // [trái màn hình, phải màn hình]
+  for (let i = 0; i < 2; i++) {
+    const side = i ? 1 : -1, kind = eyesK[i];
+    ctx.save(); ctx.translate(200 + side * m.ex, m.ey); ctx.scale(-side, 1);
+    const lk = look ? [look[0] * (side < 0 ? 1 : -1), look[1]] : null;
+    if (!photo || kind !== 'open') {
+      if (photo && kind !== 'none') { ctx.fillStyle = patchCol; ctx.beginPath(); ctx.ellipse(0, 0, 16, 13, 0, 0, TAU); ctx.fill(); }
+      eyeLocal(ctx, kind, ch.eyeStyle, ch.eyeColor, blink, lk, photo ? patchCol : skin, t);
+    }
+    if (def.brow && def.brow !== 'normal' || (!photo && def.brow === 'normal')) browLocal(ctx, def.brow);
+    ctx.restore();
+  }
+  // miệng
+  const mk = E.mouth || def.mouth;
+  if (!photo) { ctx.save(); mouthDraw(ctx, mk, t, E.mouthAmt); ctx.restore(); }
+  else if (mk === 'tongue') {
+    ctx.save(); ctx.translate(0, m.my - 139); mouthDraw(ctx, 'tongue', t); ctx.restore();
+  } else if (mk !== 'smile' && mk !== 'smirk' && mk !== 'wsmile' && mk !== 'flat') {
+    ctx.fillStyle = patchCol; ctx.beginPath(); ctx.ellipse(200, m.my + 2, 25, 17, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(0, m.my - 139); mouthDraw(ctx, mk, t, E.mouthAmt); ctx.restore();
+  }
+  if (def.cool && !ch.sel.glasses) {
+    const y = m.ey, L = x => `M${x - 20} ${y - 11} L${x + 20} ${y - 11} L${x + 19} ${y + 6} Q${x + 14} ${y + 18} ${x} ${y + 18} Q${x - 14} ${y + 18} ${x - 19} ${y + 6}Z`;
+    drawShapes(ctx, [S(L(200 - m.ex), '#22222a', { w: 3 }), S(L(200 + m.ex), '#22222a', { w: 3 }), S(`M${200 - m.ex + 20} ${y - 8} L${200 + m.ex - 20} ${y - 8}`, null, { s: '#22222a', w: 4 }),
+      S(`M${200 - m.ex - 12} ${y - 5} L${200 - m.ex - 3} ${y + 4}`, null, { s: '#ffffff', w: 3, a: .55 }), S(`M${200 + m.ex - 12} ${y - 5} L${200 + m.ex - 3} ${y + 4}`, null, { s: '#ffffff', w: 3, a: .55 })]);
+  }
+  drawShapes(ctx, P.glasses);
+  drawShapes(ctx, P.hairF);
+  drawShapes(ctx, P.hat);
+  drawFx(ctx, ch, E, t);
+}
+// trạng thái biểu cảm gọn để truyền vào drawChar
+function mkExpr(name, extra) {
+  const def = EXPR[name] || EXPR.smile;
+  return Object.assign({ def, tilt: def.tilt || 0, hy: def.hy || 0, blink: 0, mouthAmt: null, mouth: null }, extra || {});
+}
+
+/* ===== Chuyển động: điệu nhảy + tư thế chụp ảnh ===== */
+const PI = Math.PI;
+const sinB = (b, k) => Math.sin(PI * b * (k || 1));
+
+// tư thế chụp ảnh / đứng yên (góc: tay trái là tay ở bên trái màn hình)
+const PHOTO_POSES = {
+  stand: { label: 'Đứng thẳng', icon: '🧍', p: {} },
+  wave: { label: 'Vẫy tay', icon: '👋', p: { aR: 150, eR: -14, aL: 8 } },
+  peace: { label: 'Chữ V', icon: '✌️', p: { aL: 125, eL: 70, aR: 125, eR: 70, handL: 'peace', handR: 'peace' } },
+  hips: { label: 'Chống nạnh', icon: '🦸', p: { aL: 30, eL: -72, aR: 30, eR: -72, head: -3 } },
+  cheer: { label: 'Hoan hô', icon: '🙌', p: { aL: 165, eL: -10, aR: 165, eR: -10, y: -6 } },
+  flex: { label: 'Khoe cơ bắp', icon: '💪', p: { aL: 90, eL: 95, aR: 90, eR: 95, handL: 'fist', handR: 'fist' } },
+  cheeks: { label: 'Ôm má', icon: '🥰', p: { aL: 110, eL: 118, aR: 110, eR: 118 } },
+  cover: { label: 'Che mặt', icon: '🙈', p: { aL: 144, eL: 100, aR: 144, eR: 100, head: 5 } }
+};
+const phPose = id => mkPose((PHOTO_POSES[id] || PHOTO_POSES.stand).p);
+
+const IDLE = t => mkPose({
+  y: Math.sin(t * 2) * 1.5, head: Math.sin(t * 1.1) * 2.5, lean: Math.sin(t * 1.1) * 1, aL: 8 + Math.sin(t * 2) * 1.5, aR: 8 + Math.sin(t * 2 + 1) * 1.5,
+  sq: Math.sin(t * 2) * .004
+});
+
+const ROBOT = [
+  { aL: 90, eL: 0, aR: 90, eR: 0, head: 0, lean: 0 },
+  { aL: 90, eL: 90, aR: 90, eR: -90, head: 16, lean: 3 },
+  { aL: 30, eL: -110, aR: 30, eR: -110, head: 0, lean: 0 },
+  { aL: 90, eL: -90, aR: 90, eR: 90, head: -16, lean: -3 }
+];
+
+// mỗi điệu nhảy: b = số nhịp (liên tục), A = độ hăng hái (1 → 1.35)
+const MOVES = {
+  bounce: {
+    label: 'Nhún nhảy', icon: '🕺', fn: (b, A) => {
+      const c = Math.abs(Math.cos(PI * b)), s = sinB(b), h = (8 + 12 * c) * A;
+      return mkPose({ hL: h, hR: h, kL: -h * .9, kR: -h * .9, aL: 40 + 30 * s * A, eL: 50 - 25 * s, aR: 40 - 30 * s * A, eR: 50 + 25 * s, lean: 5 * s, head: -4 * s, sq: .02 * c, handL: 'fist', handR: 'fist' });
+    }
+  },
+  wave: {
+    label: 'Vẫy tay', icon: '🙌', fn: (b, A) => {
+      const s = sinB(b), c = Math.abs(Math.cos(PI * b));
+      return mkPose({ x: 14 * s, aL: 150 + 14 * s * A, eL: 22 * Math.sin(TAU * b), aR: 150 - 14 * s * A, eR: -22 * Math.sin(TAU * b + 1), rot: 5 * s, head: 6 * s, hL: 6 + 8 * c, hR: 6 + 8 * c, kL: -(6 + 8 * c), kR: -(6 + 8 * c) });
+    }
+  },
+  clap: {
+    label: 'Vỗ tay', icon: '👏', fn: (b, A) => {
+      const cl = .5 + .5 * Math.cos(TAU * b), c = Math.abs(Math.cos(PI * b)), s = sinB(b);
+      return mkPose({ aL: lerp(60, 20, cl), eL: lerp(-150, -123, cl), aR: lerp(60, 20, cl), eR: lerp(-150, -123, cl), x: 8 * s, hL: 6 + 8 * c, hR: 6 + 8 * c, kL: -(6 + 8 * c), kR: -(6 + 8 * c), head: 4 * cl * A, sq: .02 * c });
+    }
+  },
+  robot: {
+    label: 'Robot', icon: '🤖', fn: (b, A) => {
+      const i = Math.floor(b), cur = ROBOT[((i % 4) + 4) % 4], prev = ROBOT[(((i - 1) % 4) + 4) % 4], k = 1 - Math.pow(1 - clamp(frac(b) / .18, 0, 1), 3);
+      const o = {}; for (const key in cur) o[key] = lerp(prev[key], cur[key], k);
+      o.lfL = i % 2 === 0 ? .3 : 0; o.lfR = i % 2 === 0 ? 0 : .3; o.hL = 6; o.hR = 6; o.handL = 'fist'; o.handR = 'fist';
+      return mkPose(o);
+    }
+  },
+  march: {
+    label: 'Bước chân', icon: '🚶', fn: (b, A) => {
+      const s = sinB(b), L = Math.max(0, s), R = Math.max(0, -s);
+      return mkPose({ lfL: L * .95, lfR: R * .95, hL: 4 + 8 * L, hR: 4 + 8 * R, aR: 60 + 55 * L * A, eR: 70 + 20 * L, aL: 60 + 55 * R * A, eL: 70 + 20 * R, lean: -4 * s, head: 3 * s, y: -4 * Math.abs(s), handL: 'fist', handR: 'fist' });
+    }
+  },
+  spin: {
+    label: 'Xoay vòng', icon: '💫', fn: (b, A) => {
+      const ang = TAU * b / 4, sx = Math.cos(ang);
+      return mkPose({ sx, back: sx < 0 ? 1 : 0, flare: .22, aL: 78 + 8 * Math.sin(TAU * b), aR: 78 + 8 * Math.sin(TAU * b), eL: 8, eR: 8, y: -12 * Math.abs(Math.sin(TAU * b / 2)) * A, lfL: .15, lfR: .15, hL: 8, hR: 8 });
+    }
+  },
+  disco: {
+    label: 'Disco', icon: '🪩', fn: (b, A) => {
+      const m = Math.sin(PI * b / 2), up = smooth(Math.max(0, m)), upL = smooth(Math.max(0, -m)), c = Math.abs(Math.cos(PI * b));
+      return mkPose({
+        aR: lerp(30, 140, up), eR: lerp(-72, -6 + 8 * Math.sin(TAU * b), up), aL: lerp(30, 140, upL), eL: lerp(-72, -6 + 8 * Math.sin(TAU * b), upL),
+        rot: 6 * m, lean: -3 * m, head: 8 * m, hL: 8 + 8 * c, hR: 8 + 8 * c, kL: -(8 + 8 * c), kR: -(8 + 8 * c), lfL: .5 * upL, lfR: .5 * up, handL: 'peace', handR: 'peace'
+      });
+    }
+  },
+  hula: {
+    label: 'Lắc hông', icon: '🌴', fn: (b, A) => {
+      const s = sinB(b), rot = 11 * s * A;
+      return mkPose({ rot, lean: -rot * 1.5, hL: -rot, hR: rot, aL: 140 + 15 * Math.sin(PI * b + 1), aR: 140 + 15 * Math.sin(PI * b + 2.4), eL: 22 * Math.sin(TAU * b), eR: -22 * Math.sin(TAU * b), head: -4 * s, skirt: -rot * 3 });
+    }
+  },
+  jump: {
+    label: 'Nhảy cao', icon: '🦘', fn: (b, A) => {
+      const u = frac(b), air = Math.sin(PI * u);
+      const land = Math.max(0, 1 - Math.min(u, 1 - u) * 7);
+      return mkPose({ y: -72 * air * A, aL: lerp(20, 150, air), aR: lerp(20, 150, air), eL: lerp(10, -10, air), eR: lerp(10, -10, air), lfL: air * .9, lfR: air * .9, hL: 4 + 14 * air, hR: 4 + 14 * air, sq: .1 * land - .05 * air, handL: 'fist', handR: 'fist' });
+    }
+  }
+};
+const BASE_MOVES = Object.keys(MOVES);
+MOVES.mix = {
+  label: 'Tự do (trộn)', icon: '🎲', fn: (b, A) => { const i = Math.floor(b / 8) % BASE_MOVES.length; return MOVES[BASE_MOVES[i]].fn(b, A); }
+};
+const MOVE_IDS = [...BASE_MOVES, 'mix'];
+
+/* ===== Âm nhạc: tổng hợp bằng WebAudio (không cần file nhạc) ===== */
+const CHORD_IV = { M: [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10], p: [0, 7, 12] };
+const arp16 = (a, b, c) => Array(4).fill(`${a}:1 ${b}:1 ${c}:1 ${b}:1`).join(' ');
+const prog = (...x) => x;
+
+// mỗi bài = 8 ô nhịp (128 bước 1/16). lead: "nốt:độ dài" theo bước, r = nghỉ
+const SONGS = [
+  {
+    id: 'disco', name: 'Disco Cầu Vồng', icon: '🪩', bpm: 118, root: 60, swing: 0, bass: 'octave', bassOct: -24, chord: 'offbeat', chordWave: 'square', chordLp: 1800, chordVol: .05, lead: 'square', leadVol: .09,
+    prog: prog([0, 'M'], [7, 'M'], [9, 'm'], [5, 'M'], [0, 'M'], [7, 'M'], [5, 'M'], [7, 'M']),
+    drums: [{ k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: '..o...o...o...o.' }, { k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '4:2 4:2 7:2 7:2 4:2 4:2 2:2 r:2  2:2 2:2 7:2 7:2 2:2 2:2 -1:2 r:2  4:2 4:2 9:2 9:2 4:2 4:2 0:2 r:2  5:2 5:2 9:2 9:2 7:2 5:2 4:2 r:2  12:2 12:2 7:2 7:2 12:4 7:4  11:2 11:2 7:2 7:2 11:4 7:4  9:2 9:2 5:2 5:2 9:4 5:4  7:4 11:4 14:4 r:4'
+  },
+  {
+    id: 'hiphop', name: 'Hip-hop Nhí', icon: '🧢', bpm: 92, root: 57, swing: .16, bass: '808', bassOct: -24, chord: 'pad', chordWave: 'triangle', chordLp: 1200, chordVol: .07, lead: 'pluck', leadVol: .11,
+    prog: prog([0, 'm'], [8, 'M'], [3, 'M'], [10, 'M'], [0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']),
+    drums: [{ k: 'x.....x...x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.xx' }, { k: 'x..x..x...x..x..', s: '....x.......x..x', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '0:3 r:1 3:2 5:2 3:2 r:2 0:2 r:2  12:3 r:1 8:2 7:2 8:2 r:2 5:2 r:2  7:3 r:1 12:2 10:2 7:2 r:2 3:2 r:2  10:2 7:2 10:2 12:2 14:4 r:4  0:3 r:1 3:2 5:2 3:2 r:2 0:2 r:2  12:3 r:1 8:2 7:2 8:2 r:2 5:2 r:2  7:3 r:1 12:2 10:2 7:2 r:2 3:2 r:2  10:2 12:2 14:2 15:2 17:4 r:4'
+  },
+  {
+    id: 'robot', name: 'Điệu Robot', icon: '🤖', bpm: 126, root: 52, swing: 0, bass: 'robot', bassOct: -12, chord: 'stab', chordWave: 'sawtooth', chordLp: 900, chordVol: .045, lead: 'square', leadVol: .06,
+    prog: prog([0, 'm'], [0, 'm'], [8, 'M'], [10, 'M'], [0, 'm'], [0, 'm'], [8, 'M'], [10, 'M']),
+    drums: [{ k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: '..o...o...o...o.' }, { k: 'x...x...x...x..x', s: '....x.......x...', c: '....x.......x...', h: 'xxoxxxoxxxoxxxox' }],
+    melody: [arp16(0, 7, 12), arp16(0, 7, 12), arp16(8, 12, 15), arp16(10, 14, 17), arp16(3, 7, 12), arp16(0, 7, 15), arp16(8, 12, 20), arp16(10, 14, 22)].join('  ')
+  },
+  {
+    id: 'candy', name: 'Tiệc Kẹo Ngọt', icon: '🍭', bpm: 108, root: 65, swing: .06, bass: 'pump', bassOct: -24, chord: 'offbeat', chordWave: 'triangle', chordLp: 2400, chordVol: .08, lead: 'bell', leadVol: .12,
+    prog: prog([0, 'M'], [7, 'M'], [9, 'm'], [5, 'M'], [0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']),
+    drums: [{ k: 'x.......x.x.....', s: '....x.......x...', c: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, { k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '7:2 7:2 7:2 4:2 5:2 4:2 0:4  11:2 11:2 11:2 7:2 9:2 7:2 4:4  9:2 9:2 9:2 5:2 7:2 5:2 2:4  5:2 5:2 5:2 2:2 4:2 2:2 0:4  12:4 7:4 12:4 16:4  14:4 11:4 14:4 19:4  9:4 12:4 17:4 12:4  5:4 9:4 12:8'
+  },
+  {
+    id: 'samba', name: 'Samba Nhiệt Đới', icon: '🌴', bpm: 102, root: 60, swing: .08, bass: 'samba', bassOct: -24, chord: 'strum', chordWave: 'triangle', chordLp: 2600, chordVol: .08, lead: 'flute', leadVol: .12,
+    prog: prog([2, 'm7'], [7, '7'], [0, 'M'], [0, 'M'], [2, 'm7'], [7, '7'], [0, 'M'], [9, '7']),
+    drums: [{ k: 'x..x..x.x..x..x.', s: '....x..x....x...', h: 'xxxxxxxxxxxxxxxx', b: 'x.x.x..x.x..x.x.' }, { k: 'x..x..x.x..x..x.', s: '....x..x....x..x', h: 'xxxxxxxxxxxxxxxx', b: 'x.x.x..x.x..x.x.' }],
+    melody: '9:2 r:1 9:1 9:2 12:2 9:2 r:2 5:2 r:2  14:2 r:1 14:1 14:2 17:2 14:2 r:2 11:2 r:2  12:2 r:1 12:1 16:2 19:2 16:2 r:2 12:2 r:2  16:4 12:4 7:4 r:4  9:2 r:1 9:1 9:2 12:2 9:2 r:2 5:2 r:2  14:2 r:1 14:1 14:2 17:2 14:2 r:2 11:2 r:2  12:2 r:1 12:1 16:2 19:2 16:2 r:2 12:2 r:2  16:2 13:2 9:2 r:2 12:2 11:2 9:2 r:2'
+  },
+  {
+    id: 'rock', name: 'Rock Con Con', icon: '🎸', bpm: 138, root: 57, swing: 0, bass: 'rock', bassOct: -24, chord: 'power', chordWave: 'sawtooth', chordLp: 2000, chordVol: .06, lead: 'saw', leadVol: .07,
+    prog: prog([0, 'p'], [5, 'p'], [7, 'p'], [0, 'p'], [0, 'p'], [5, 'p'], [7, 'p'], [7, 'p']),
+    drums: [{ k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, { k: 'x...x..x..x.x...', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '0:2 0:2 r:1 3:1 5:2 r:2 3:2 0:2 r:2  5:2 5:2 r:1 8:1 10:2 r:2 8:2 5:2 r:2  7:2 7:2 r:1 10:1 12:2 r:2 10:2 7:2 r:2  12:4 10:4 7:4 0:4  0:2 0:2 r:1 3:1 5:2 r:2 3:2 0:2 r:2  5:2 5:2 r:1 8:1 10:2 r:2 8:2 5:2 r:2  7:2 7:2 r:1 10:1 12:2 r:2 10:2 7:2 r:2  12:2 10:2 7:2 5:2 7:8'
+  },
+  {
+    id: 'jingle', name: 'Chuông Vang Giáng Sinh', icon: '🔔', bpm: 124, root: 60, swing: .1, bass: 'pump', bassOct: -24, chord: 'offbeat', chordWave: 'triangle', chordLp: 2400, chordVol: .08, lead: 'bell', leadVol: .13,
+    prog: prog([0, 'M'], [0, 'M'], [0, 'M'], [0, 'M'], [5, 'M'], [0, 'M'], [0, 'M'], [7, '7']),
+    drums: [{ k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, { k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '4:4 4:4 4:8  4:4 4:4 4:8  4:4 7:4 0:6 2:2  4:16  5:4 5:4 5:6 5:2  5:4 4:4 4:4 4:2 4:2  4:4 2:4 2:4 4:4  2:8 7:8'
+  },
+  {
+    id: 'twinkle', name: 'Sao Lấp Lánh Remix', icon: '⭐', bpm: 112, root: 60, swing: .05, bass: 'walk', bassOct: -24, chord: 'arp', chordWave: 'triangle', chordLp: 3000, chordVol: .06, lead: 'bell', leadVol: .13,
+    prog: prog([0, 'M'], [5, 'M'], [5, 'M'], [7, '7'], [0, 'M'], [0, 'M'], [0, 'M'], [7, '7']),
+    drums: [{ k: 'x.......x.......', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, { k: 'x...x...x...x...', s: '....x.......x...', c: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }],
+    melody: '0:4 0:4 7:4 7:4  9:4 9:4 7:8  5:4 5:4 4:4 4:4  2:4 2:4 0:8  7:4 7:4 5:4 5:4  4:4 4:4 2:8  7:4 7:4 5:4 5:4  4:4 4:4 2:8'
+  }
+];
+function parseMelody(str) {
+  const out = []; let step = 0;
+  for (const tok of str.trim().split(/\s+/)) {
+    const [n, l] = tok.split(':'), len = parseFloat(l);
+    if (n !== 'r') out.push({ step, n: parseInt(n, 10), len });
+    step += len;
+  }
+  const map = {}; out.forEach(o => { if (o.step < 128) map[o.step] = o; });
+  return map;
+}
+SONGS.forEach(s => { s.leadMap = parseMelody(s.melody); });
+
+const BASS = {
+  octave: (r, s) => s % 2 === 0 ? [r + ((s / 2) % 2 ? 12 : 0), 1.7] : null,
+  pump: (r, s) => s % 4 === 0 ? [r, 3] : s === 14 ? [r + 7, 1.5] : null,
+  walk: (r, s) => s === 0 ? [r, 3.5] : s === 4 ? [r + 7, 3.5] : s === 8 ? [r + 12, 3.5] : s === 12 ? [r + 7, 3.5] : null,
+  '808': (r, s) => s === 0 ? [r, 6] : s === 6 ? [r, 3] : s === 10 ? [r + 7, 4] : null,
+  samba: (r, s) => ({ 0: [r, 2.5], 3: [r + 7, 2], 6: [r, 2.5], 8: [r + 7, 2.5], 11: [r, 2], 14: [r + 7, 1.5] })[s] || null,
+  rock: (r, s) => s % 2 === 0 ? [r, 1.8] : null,
+  robot: (r, s) => s % 4 === 0 ? [r, 1] : s % 4 === 2 ? [r + 12, 1] : null
+};
+const CHSTY = {
+  offbeat: s => (s === 2 || s === 6 || s === 10 || s === 14) ? 1.6 : 0,
+  pad: s => s === 0 ? 15 : 0,
+  strum: s => ({ 0: 2.5, 3: 2, 6: 2, 10: 2.5, 12: 2 })[s] || 0,
+  power: s => s % 2 === 0 ? 1.7 : 0,
+  stab: s => s % 4 === 0 ? 2 : 0
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+const AU = {
+  ctx: null, master: null, bus: null, recDest: null, noise: null, playing: false, song: null, timer: 0, step: 0, nextT: 0, t0: 0, vol: .7, onBeat: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('Trình duyệt này chưa hỗ trợ âm thanh'); return false; }
+    const ac = this.ctx = new AC();
+    this.master = ac.createGain(); this.master.gain.value = this.vol;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
+    this.bus = ac.createGain(); this.bus.gain.value = 1;
+    this.bus.connect(this.master); this.master.connect(comp); comp.connect(ac.destination);
+    this.recDest = ac.createMediaStreamDestination(); comp.connect(this.recDest);
+    const n = ac.sampleRate; this.noise = ac.createBuffer(1, n, n);
+    const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  },
+  setVol(v) { this.vol = v; if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, .02); },
+  tone(type, f, t, dur, vol, o) {
+    o = o || {}; const ac = this.ctx, osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(f, t);
+    if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo, t + (o.slideT || dur));
+    let node = osc;
+    if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+    node.connect(g); g.connect(o.dest || this.bus);
+    const a = o.a || .006;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + a);
+    if (o.sustain) g.gain.setValueAtTime(vol, t + dur * .65);
+    g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(dur, .05));
+    if (o.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = f * .01; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + .05); }
+    osc.start(t); osc.stop(t + dur + .06);
+  },
+  noiseHit(t, dur, vol, filt, freq, q, dest) {
+    const ac = this.ctx, src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter();
+    src.buffer = this.noise; fl.type = filt; fl.frequency.value = freq; fl.Q.value = q || 1;
+    src.connect(fl); fl.connect(g); g.connect(dest || this.bus);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.start(t, Math.random() * .5); src.stop(t + dur + .02);
+  },
+  kick(t, v) { this.tone('sine', 160, t, .22, .9 * v, { slideTo: 42, slideT: .14 }); },
+  snare(t, v) { this.noiseHit(t, .16, .5 * v, 'highpass', 1500, .7); this.tone('triangle', 190, t, .1, .35 * v, { slideTo: 120 }); },
+  hat(t, v, open) { this.noiseHit(t, open ? .2 : .045, .22 * v, 'highpass', 8000, .8); },
+  clap(t, v, dest) { for (let i = 0; i < 3; i++) this.noiseHit(t + i * .011, i === 2 ? .14 : .02, .5 * v, 'bandpass', 1500, 1.1, dest); },
+  cow(t, v) { this.tone('square', 587, t, .12, .07 * v, { lp: 3000 }); this.tone('square', 845, t, .12, .07 * v, { lp: 3000 }); },
+  lead(song, m, t, dur) {
+    const f = mtof(m), v = song.leadVol;
+    switch (song.lead) {
+      case 'bell': this.tone('sine', f, t, dur * 1.8, v, {}); this.tone('sine', f * 2, t, dur * .8, v * .35, {}); this.tone('triangle', f * 3.01, t, .12, v * .12, {}); break;
+      case 'pluck': this.tone('triangle', f, t, dur * 1.1, v, { lp: 2400 }); this.tone('square', f, t, .08, v * .3, { lp: 1800 }); break;
+      case 'flute': this.tone('sine', f, t, dur * 1.3, v, { vib: 1, sustain: 1, a: .03 }); this.tone('triangle', f * 2, t, dur, v * .15, {}); break;
+      case 'saw': this.tone('sawtooth', f, t, dur * 1.2, v, { lp: 2600 }); break;
+      default: this.tone('square', f, t, dur * .95, v, { lp: 3200 });
+    }
+  },
+  scheduleStep(i, t) {
+    const sg = this.song, ac = this.ctx, bar = Math.floor(i / 16), s = i % 16, sec = bar < 4 ? 0 : 1;
+    const dr = sg.drums[sec], sd = 60 / sg.bpm / 4, ch = sg.prog[bar], rootM = sg.root + ch[0], iv = CHORD_IV[ch[1]];
+    // trống
+    if (dr.k && dr.k[s] === 'x') this.kick(t, 1);
+    if ((dr.s && dr.s[s] === 'x') || (bar === 7 && s >= 12 && sg.id !== 'twinkle' && sg.id !== 'jingle')) this.snare(t, dr.s && dr.s[s] === 'x' ? 1 : .6);
+    if (dr.c && dr.c[s] === 'x') this.clap(t, .7);
+    if (dr.h && dr.h[s] !== '.') this.hat(t, dr.h[s] === 'o' ? 1 : (s % 2 ? .5 : .8), dr.h[s] === 'o');
+    if (dr.b && dr.b[s] === 'x') this.cow(t, s % 4 ? .6 : 1);
+    // bass
+    const bs = BASS[sg.bass](rootM + sg.bassOct, s);
+    if (bs) {
+      const wave = sg.bass === '808' ? 'sine' : sg.bass === 'robot' || sg.bass === 'rock' ? 'sawtooth' : 'triangle';
+      this.tone(wave, mtof(bs[0]), t, bs[1] * sd, sg.bass === '808' ? .55 : .42, { lp: wave === 'sawtooth' ? 700 : 900 });
+    }
+    // hợp âm
+    if (sg.chord === 'arp') {
+      const n = iv[s % iv.length] + (s >= 8 ? 12 : 0);
+      this.tone(sg.chordWave, mtof(rootM + n), t, 1.4 * sd, sg.chordVol, { lp: sg.chordLp });
+    } else {
+      const len = CHSTY[sg.chord](s);
+      if (len) for (const n of iv) this.tone(sg.chordWave, mtof(rootM + n), t, len * sd, sg.chordVol, { lp: sg.chordLp, a: sg.chord === 'pad' ? .04 : .008 });
+    }
+    // giai điệu
+    const nt = sg.leadMap[i];
+    if (nt) this.lead(sg, sg.root + 12 + nt.n, t, nt.len * sd);
+  },
+  tick() {
+    const ac = this.ctx, sg = this.song, sd = 60 / sg.bpm / 4;
+    while (this.nextT < ac.currentTime + .14) {
+      this.scheduleStep(this.step, this.nextT + (this.step % 2 ? sg.swing * sd : 0));
+      this.nextT += sd; this.step = (this.step + 1) % 128;
+    }
+  },
+  play(id) {
+    if (!this.init()) return false;
+    this.stop(true);
+    this.song = SONGS.find(s => s.id === id) || SONGS[0];
+    this.step = 0; this.nextT = this.ctx.currentTime + .1; this.t0 = this.nextT; this.playing = true;
+    this.tick(); this.timer = setInterval(() => this.tick(), 25);
+    return true;
+  },
+  stop(silent) { clearInterval(this.timer); this.timer = 0; this.playing = false; },
+  beat() { // vị trí nhịp liên tục (số beat từ lúc bắt đầu)
+    if (!this.playing) return null;
+    const lat = (this.ctx.outputLatency || this.ctx.baseLatency || 0);
+    return (this.ctx.currentTime - lat - this.t0) * this.song.bpm / 60;
+  },
+  clapSound() { if (!this.init()) return; this.clap(this.ctx.currentTime, 1.1, this.master); },
+  click() { if (!this.init()) return; const t = this.ctx.currentTime; this.tone('sine', 880, t, .07, .15, { dest: this.master }); },
+  shutter() { if (!this.init()) return; const t = this.ctx.currentTime; this.noiseHit(t, .05, .5, 'highpass', 2500, .8, this.master); this.noiseHit(t + .09, .07, .4, 'bandpass', 1800, 1.2, this.master); },
+  beep(f) { if (!this.init()) return; this.tone('sine', f, this.ctx.currentTime, .15, .25, { dest: this.master }); },
+  fanfare() { if (!this.init()) return; const t = this.ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => this.tone('triangle', mtof(m), t + i * .09, .25, .2, { dest: this.master })); }
+};
+
+/* ===== Màn 1: Tạo nhân vật ===== */
+let ch = newChar();
+function loadChar() {
+  const saved = store.get('ch', null);
+  if (saved) {
+    const base = newChar();
+    ch = Object.assign(base, saved);
+    ch.sel = Object.assign(base.sel, saved.sel || {});
+    // bỏ các món không còn tồn tại
+    for (const sl of SLOT_ORDER) if (ch.sel[sl] && !findItem(sl, ch.sel[sl].id)) ch.sel[sl] = base.sel[sl] || null;
+  }
+  loadFace(ch); touch(ch);
+}
+let saveTimer = 0;
+function saveChar() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => store.set('ch', JSON.parse(JSON.stringify(ch, (k, v) => k[0] === '_' ? undefined : v))), 250);
+}
+function changed() { touch(ch); saveChar(); renderPanel(); }
+
+const CATS = [
+  { id: 'face', icon: '🙂', name: 'Khuôn mặt' }, { id: 'hair', icon: '💇', name: 'Tóc' }, { id: 'top', icon: '👕', name: 'Áo' },
+  { id: 'bottom', icon: '👖', name: 'Quần/Váy' }, { id: 'dress', icon: '👗', name: 'Đầm' }, { id: 'shoes', icon: '👟', name: 'Giày' },
+  { id: 'hat', icon: '🎩', name: 'Mũ' }, { id: 'glasses', icon: '👓', name: 'Kính' }, { id: 'extra', icon: '🎒', name: 'Phụ kiện' }
+];
+let curCat = 'face';
+const VIEWS = { hair: [200, 108, 190], hat: [200, 62, 230], glasses: [200, 108, 150], top: [200, 252, 250], bottom: [200, 400, 280], dress: [200, 320, 420], shoes: [200, 468, 190], extra: [200, 270, 440] };
+
+function drawThumb(cv, slot, it) {
+  const g = cv.getContext('2d'), W = cv.width, v = VIEWS[slot];
+  const tc = { name: ch.name, skin: ch.skin, eyeColor: ch.eyeColor, eyeStyle: ch.eyeStyle, faceMode: ch.faceMode, faceSkin: ch.faceSkin, _img: ch._img, sel: Object.assign({}, ch.sel) };
+  if (it) {
+    const cur = ch.sel[slot], same = cur && cur.id === it.id;
+    tc.sel[slot] = same ? cur : { id: it.id, c1: it.def[0], c2: it.def[1] };
+    if (slot === 'dress') { tc.sel.top = null; tc.sel.bottom = null; }
+    if (slot === 'top' || slot === 'bottom') tc.sel.dress = null;
+  }
+  g.clearRect(0, 0, W, W); g.fillStyle = '#fff'; g.fillRect(0, 0, W, W);
+  g.save(); g.translate(W / 2, W / 2); g.scale(W / v[2], W / v[2]); g.translate(-v[0], -v[1]);
+  drawChar(g, tc, mkPose({ aL: 14, aR: 14 }), mkExpr('smile'), 0, { shadow: false });
+  g.restore();
+}
+function swatchRow(pal, cur, onPick, withCustom) {
+  const row = el('div', { class: 'swatches' });
+  for (const [hex, name] of PAL[pal]) {
+    const b = el('button', { class: 'sw' + (cur && cur.toLowerCase() === hex ? ' on' : ''), title: name, 'aria-label': name, onclick: () => onPick(hex) });
+    b.style.background = hex; row.append(b);
+  }
+  if (withCustom !== false) {
+    const inp = el('input', { type: 'color', class: 'colorIn', title: 'Chọn màu khác', 'aria-label': 'Chọn màu khác', value: /^#[0-9a-f]{6}$/i.test(cur || '') ? cur : '#ff5d8f' });
+    inp.addEventListener('input', () => onPick(inp.value)); row.append(inp, el('span', { class: 'colorLbl' }, '🎨 màu khác'));
+  }
+  return row;
+}
+function chooseItem(slot, it) {
+  const prev = ch.sel[slot], pit = prev && findItem(slot, prev.id);
+  const n = { id: it.id, c1: it.def[0], c2: it.def[1] };
+  if (pit && pit.pal === it.pal) n.c1 = prev.c1;
+  if (pit && it.pal2 && pit.pal2 === it.pal2) n.c2 = prev.c2;
+  ch.sel[slot] = n;
+  if (slot === 'top' || slot === 'bottom') ch.sel.dress = null;
+  AU.click(); reaction('pose'); changed();
+}
+function colorsBlock(slot) {
+  const sel = ch.sel[slot]; if (!sel) return null;
+  const it = findItem(slot, sel.id), box = el('div', { class: 'colors' });
+  box.append(el('div', { class: 'sec', style: 'margin:2px 0 0;font-size:14px' }, `🎨 Màu mốt cho "${it.name}"`));
+  box.append(swatchRow(it.pal, sel.c1, hex => { sel.c1 = hex; changed(); }));
+  if (it.pal2) {
+    box.append(el('div', { class: 'sec', style: 'margin:0;font-size:14px' }, '✨ Màu phụ (chi tiết)'));
+    box.append(swatchRow(it.pal2, sel.c2, hex => { sel.c2 = hex; changed(); }));
+  }
+  return box;
+}
+let keepScroll = 0;
+function renderPanel() {
+  const tabs = $('#catTabs'), prevScroll = tabs.scrollLeft; tabs.innerHTML = '';
+  CATS.forEach(c => tabs.append(el('button', { class: c.id === curCat ? 'on' : '', onclick: () => { curCat = c.id; keepScroll = 0; renderPanel(); $('#catBody').scrollTop = 0; } }, el('b', null, c.icon), c.name)));
+  tabs.scrollLeft = prevScroll;
+  const body = $('#catBody'), st = body.scrollTop; body.innerHTML = '';
+  if (curCat === 'face') return renderFacePanel(body);
+  const slot = curCat, sel = ch.sel[slot];
+  const cb = colorsBlock(slot); if (cb) body.append(cb);
+  if (slot === 'dress') body.append(el('div', { class: 'hint' }, 'Đầm thay cho cả áo và quần. Chọn áo hoặc quần là đầm sẽ được cất đi.'));
+  const grid = el('div', { class: 'grid' });
+  const noneLabel = slot === 'hair' ? 'Không tóc' : slot === 'top' || slot === 'bottom' ? 'Không chọn' : 'Không dùng';
+  grid.append(el('button', { class: 'item' + (!sel ? ' on' : ''), onclick: () => { ch.sel[slot] = null; AU.click(); changed(); } }, el('div', { class: 'nope' }, '✖'), el('span', null, noneLabel)));
+  ITEMS[slot].forEach(it => {
+    const cv = el('canvas', { width: 160, height: 160 });
+    const b = el('button', { class: 'item' + (sel && sel.id === it.id ? ' on' : ''), onclick: () => chooseItem(slot, it) }, cv, el('span', null, it.name));
+    grid.append(b); drawThumb(cv, slot, it);
+  });
+  body.append(grid);
+  body.scrollTop = st;
+}
+function renderFacePanel(body) {
+  body.append(el('div', { class: 'sec', style: 'margin-top:0' }, '📷 Khuôn mặt của bé'));
+  const row = el('div', { class: 'faceBtns' },
+    el('button', { class: 'btn mint', onclick: () => Scan.open('cam') }, svgIcon('cam'), 'Quét mặt từ camera'),
+    el('button', { class: 'btn ghost', onclick: () => Scan.open('file') }, svgIcon('image'), 'Dùng ảnh có sẵn'));
+  body.append(row);
+  if (ch._img) {
+    body.append(el('div', { class: 'sec' }, 'Kiểu mặt'));
+    const seg = el('div', { class: 'seg' },
+      el('button', { class: ch.faceMode === 'photo' ? 'on' : '', onclick: () => { ch.faceMode = 'photo'; changed(); } }, '🧑 Mặt thật'),
+      el('button', { class: ch.faceMode !== 'photo' ? 'on' : '', onclick: () => { ch.faceMode = 'cartoon'; changed(); } }, '🎨 Mặt hoạt hình'),
+      el('button', { onclick: () => { ch.facePhoto = null; ch._img = null; ch.faceMode = 'cartoon'; ch.faceSkin = null; changed(); } }, '🗑 Xóa ảnh'));
+    body.append(seg);
+    body.append(el('div', { class: 'hint' }, 'Mặt hoạt hình có đủ biểu cảm hơn. Mặt thật sẽ được phủ biểu cảm lên khi chụp ảnh.'));
+  } else body.append(el('div', { class: 'hint' }, 'Chưa có ảnh khuôn mặt. Bấm "Quét mặt từ camera" để gắn khuôn mặt thật của bé vào nhân vật nhé!'));
+  body.append(el('div', { class: 'sec' }, '🧒 Màu da'));
+  body.append(swatchRow('skin', ch.skin, hex => { ch.skin = hex; changed(); }));
+  if (ch._img) {
+    const lab = el('label', { class: 'hint', style: 'display:flex;gap:8px;align-items:center;min-height:44px' });
+    const cb = el('input', { type: 'checkbox', style: 'width:22px;height:22px' }); cb.checked = ch.syncSkin; cb.onchange = () => { ch.syncSkin = cb.checked; if (cb.checked && ch.faceSkin) ch.skin = ch.faceSkin; changed(); };
+    lab.append(cb, 'Tự lấy màu da theo ảnh khuôn mặt'); body.append(lab);
+  }
+  body.append(el('div', { class: 'sec' }, '👀 Kiểu mắt (mặt hoạt hình)'));
+  const eyes = el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' });
+  for (let i = 0; i < 4; i++) {
+    const cv = el('canvas', { width: 90, height: 90 });
+    const g = cv.getContext('2d'); g.fillStyle = ch.skin; g.fillRect(0, 0, 90, 90); g.translate(45, 45); g.scale(1.9, 1.9);
+    eyeLocal(g, 'open', i, ch.eyeColor, 0, null, ch.skin, 0);
+    eyes.append(el('button', { class: 'item' + (ch.eyeStyle === i ? ' on' : ''), onclick: () => { ch.eyeStyle = i; changed(); } }, cv));
+  }
+  body.append(eyes);
+  body.append(el('div', { class: 'sec' }, '🌈 Màu mắt'));
+  body.append(swatchRow('eyes', ch.eyeColor, hex => { ch.eyeColor = hex; changed(); }));
+}
+function randomOutfit() {
+  const rc = (pal) => pick(PAL[pal])[0];
+  for (const slot of ['hair', 'top', 'bottom', 'dress', 'shoes', 'hat', 'glasses', 'extra']) {
+    const chance = { hair: 1, top: 1, bottom: 1, dress: .3, shoes: 1, hat: .5, glasses: .3, extra: .35 }[slot];
+    if (Math.random() > chance) { if (slot !== 'top' && slot !== 'bottom' && slot !== 'hair') ch.sel[slot] = null; continue; }
+    const it = pick(ITEMS[slot]);
+    let c2 = it.pal2 ? rc(it.pal2) : null; const c1 = rc(it.pal);
+    if (c2 === c1 && it.pal2) c2 = pick(PAL[it.pal2])[0];
+    ch.sel[slot] = { id: it.id, c1, c2 };
+  }
+  if (Math.random() < .3) ch.sel.dress = ch.sel.dress; else if (ch.sel.dress && Math.random() < .5) ch.sel.dress = null;
+  AU.fanfare(); reaction('spin'); changed();
+}
+function resetOutfit() {
+  const d = newChar(); ch.sel = d.sel; AU.click(); changed(); toast('Đã thay đồ mới cho bé!');
+}
+
+/* --- vẽ nhân vật ở màn tạo (máy ảnh tự zoom theo mục đang chọn) --- */
+const CAM_VIEWS = { full: [265, 600], head: [125, 290], upper: [240, 390], lower: [395, 370], feet: [430, 260] };
+const CAT_VIEW = { face: 'head', hair: 'head', hat: 'head', glasses: 'head', top: 'upper', bottom: 'lower', dress: 'full', shoes: 'feet', extra: 'full' };
+const Create = {
+  cur: mkPose(), react: null, t: 0, canvas: null, ctx: null, spark: [], cam: { cy: 265, hv: 600 },
+  init() {
+    this.canvas = $('#cvCreate'); this.ctx = this.canvas.getContext('2d');
+    this.canvas.addEventListener('pointerdown', () => { AU.click(); reaction(pick(['wave', 'jump', 'spin', 'wave'])); });
+    for (let i = 0; i < 14; i++) this.spark.push({ x: Math.random() * 640, y: Math.random() * 700, s: rnd(.4, 1), p: Math.random() * 6 });
+  },
+  enter() { renderPanel(); },
+  frame(dt, t) {
+    this.t += dt; const T = this.t, g = this.ctx, W = 640, H = 700;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff1f8'); bg.addColorStop(.55, '#efe8ff'); bg.addColorStop(1, '#dff3ff');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (const s of this.spark) { const a = .5 + .5 * Math.sin(T * 2 + s.p); g.globalAlpha = a * .7; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(s.x, s.y, 6 * s.s * a + 2, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(120, 130, 80, 0, TAU); g.arc(540, 220, 56, 0, TAU); g.fill();
+    // máy ảnh mượt
+    const v = CAM_VIEWS[CAT_VIEW[curCat] || 'full'], k = Math.min(1, dt * 7);
+    this.cam.cy += (v[0] - this.cam.cy) * k; this.cam.hv += (v[1] - this.cam.hv) * k;
+    const sc = H / this.cam.hv;
+    // tư thế
+    let target = IDLE(T);
+    if (this.react) {
+      const el0 = T - this.react.t0, b = el0 * 2.2;
+      if (el0 > this.react.len) this.react = null;
+      else if (this.react.type === 'pose') target = mkPose({ y: -10 * Math.sin(clamp(el0 * 3, 0, 1) * PI), aL: 20 + 25 * Math.sin(el0 * 12), aR: 20 - 25 * Math.sin(el0 * 12), head: 6 * Math.sin(el0 * 12) });
+      else target = MOVES[this.react.type].fn(b, 1);
+    }
+    blendPose(this.cur, target, Math.min(1, dt * 12));
+    const blinkV = (T % 3.6) < .14 ? 1 : 0;
+    const E = mkExpr(this.react ? 'happy' : 'smile', { blink: blinkV, mouthAmt: this.react ? .4 + .4 * Math.sin(T * 14) : null, mouth: this.react ? 'sing' : null });
+    g.save(); g.translate(W / 2 - 200 * sc, H / 2 - this.cam.cy * sc); g.scale(sc, sc);
+    // bục đứng (trong thế giới nhân vật)
+    g.fillStyle = '#ffd9ec'; g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.ellipse(200, 510, 150, 28, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = '#ffb3d6'; g.beginPath(); g.ellipse(200, 506, 122, 19, 0, 0, TAU); g.fill();
+    drawChar(g, ch, this.cur, E, T, {});
+    g.restore();
+  }
+};
+function reaction(type) {
+  if (type === 'pose') Create.react = { type, t0: Create.t, len: .45 };
+  else Create.react = { type, t0: Create.t, len: type === 'spin' ? 2.6 : 1.6 };
+}
+
+/* ===== Quét khuôn mặt từ camera (hoặc ảnh có sẵn) ===== */
+const Scan = {
+  cv: null, g: null, stream: null, video: null, img: null, src: null, isCam: false, zoom: 1, ox: 0, oy: 0,
+  frozen: null, count: 0, scanT: 0, raf: 0, drag: null, W: 480, H: 440, last: 0, facing: 'user', mirror: true,
+  // vùng bầu dục hướng dẫn (tỉ lệ 112:120 giống đầu nhân vật)
+  OV: { cx: 240, cy: 220, rx: 121, ry: 130 },
+  init() {
+    this.cv = $('#cvScan'); this.g = this.cv.getContext('2d');
+    this.video = document.createElement('video'); this.video.muted = true; this.video.playsInline = true;
+    $('#scCam').onclick = () => this.startCam();
+    $('#scFile').onclick = () => $('#scInput').click();
+    $('#scNative').onclick = () => $('#scInputCam').click();
+    $('#scFlip').onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCam(); };
+    for (const id of ['#scInput', '#scInputCam']) $(id).onchange = e => { const f = e.target.files[0]; if (f) this.loadFile(f); e.target.value = ''; };
+    $('#scShot').onclick = () => this.shoot();
+    $('#scUse').onclick = () => this.use();
+    $('#scClose').onclick = () => this.close();
+    $('#scanZoom').oninput = e => { this.zoom = e.target.value / 100; };
+    const cv = this.cv;
+    cv.addEventListener('pointerdown', e => { this.drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => {
+      if (!this.drag) return; const k = this.W / cv.getBoundingClientRect().width;
+      this.ox = this.drag.ox + (e.clientX - this.drag.x) * k; this.oy = this.drag.oy + (e.clientY - this.drag.y) * k;
+    });
+    const up = () => { this.drag = null; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  },
+  hint(t) { $('#scanHint').textContent = t; },
+  open(mode) {
+    openModal('mScan'); this.src = null; this.frozen = null; this.count = 0; this.zoom = 1; this.ox = 0; this.oy = 0; $('#scanZoom').value = 100;
+    $('#scShot').disabled = true; $('#scUse').disabled = true; $('#scShot').lastChild.textContent = 'Chụp';
+    this.hint('Bấm "Bật camera". Đặt hai mắt vào hai chấm, miệng vào dấu cong rồi bấm "Chụp".');
+    this.facing = 'user'; this.last = performance.now(); cancelAnimationFrame(this.raf); this.loop();
+    if (mode === 'cam') this.startCam(); else if (mode === 'file') $('#scInput').click();
+  },
+  close() { this.stopCam(); cancelAnimationFrame(this.raf); closeModal('mScan'); },
+  stopCam() { if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } this.video.srcObject = null; },
+  async startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.hint('Máy này không mở được camera trong trang web. Bé hãy bấm "Chụp bằng máy" hoặc "Thư viện ảnh" nhé!'); return; }
+    try {
+      this.stopCam(); this.hint('Đang mở camera... hãy bấm "Cho phép" nếu trình duyệt hỏi.');
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: this.facing, width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
+      this.video.srcObject = this.stream; await this.video.play();
+      this.src = this.video; this.isCam = true; this.mirror = this.facing === 'user'; this.frozen = null;
+      $('#scShot').disabled = false; $('#scUse').disabled = true;
+      this.hint('Camera đã sẵn sàng! Kéo để dời ảnh, trượt thanh để phóng to/nhỏ, rồi bấm "Chụp".');
+    } catch (e) {
+      this.hint('Không mở được camera (' + (e.name === 'NotAllowedError' ? 'chưa được cho phép' : 'không tìm thấy camera') + '). Bé hãy bấm "Chụp bằng máy" hoặc "Thư viện ảnh" nhé!');
+    }
+  },
+  loadFile(f) {
+    this.stopCam();
+    const im = new Image();
+    im.onload = () => {
+      this.img = im; this.src = im; this.isCam = false; this.frozen = null; this.ox = 0; this.oy = 0; this.zoom = 1; $('#scanZoom').value = 100;
+      $('#scShot').disabled = false; $('#scUse').disabled = true;
+      this.hint('Kéo ảnh và trượt thanh phóng to sao cho khuôn mặt vừa khung, rồi bấm "Chụp".');
+    };
+    im.onerror = () => this.hint('Không đọc được ảnh này. Hãy thử ảnh khác nhé!');
+    im.src = URL.createObjectURL(f);
+  },
+  srcSize() { const s = this.src; return s === this.video ? [s.videoWidth, s.videoHeight] : [s.naturalWidth || s.width, s.naturalHeight || s.height]; },
+  drawSource(g) {
+    const s = this.src; if (!s) return false;
+    const [sw, sh] = this.srcSize(); if (!sw || !sh) return false;
+    const sc = Math.max(this.W / sw, this.H / sh) * this.zoom;
+    g.save(); g.translate(this.W / 2 + this.ox, this.H / 2 + this.oy); if (this.isCam && this.mirror) g.scale(-1, 1);
+    g.drawImage(s, -sw * sc / 2, -sh * sc / 2, sw * sc, sh * sc); g.restore();
+    return true;
+  },
+  shoot() {
+    if (this.frozen) { this.frozen = null; $('#scUse').disabled = true; $('#scShot').lastChild.textContent = 'Chụp'; this.hint('Chụp lại nào! Đặt mắt vào hai chấm rồi bấm "Chụp".'); return; }
+    if (this.count) return;
+    this.count = 3; this.countT = performance.now();
+    $('#scShot').disabled = true; AU.beep(660);
+  },
+  snap() {
+    // chụp phần trong bầu dục, đúng chiều (không bị lật gương)
+    const T = document.createElement('canvas'); T.width = this.W; T.height = this.H;
+    const tg = T.getContext('2d'); tg.fillStyle = '#000'; tg.fillRect(0, 0, this.W, this.H);
+    if (!this.drawSource(tg)) return;
+    const o = this.OV, R = document.createElement('canvas'); R.width = 280; R.height = 300;
+    const rg = R.getContext('2d');
+    if (this.isCam && this.mirror) { rg.translate(280, 0); rg.scale(-1, 1); }
+    rg.drawImage(T, o.cx - o.rx, o.cy - o.ry, o.rx * 2, o.ry * 2, 0, 0, 280, 300);
+    this.frozen = R; this.scanT = performance.now();
+    AU.shutter(); $('#scShot').disabled = false; $('#scShot').lastChild.textContent = 'Chụp lại'; $('#scUse').disabled = false;
+    this.hint('Quét xong! Nếu mặt đẹp rồi thì bấm "Dùng mặt này", chưa đẹp thì "Chụp lại".');
+  },
+  use() {
+    const R = this.frozen; if (!R) return;
+    const rg = R.getContext('2d'), samp = (fx, fy) => {
+      const d = rg.getImageData(Math.round(fx * 280) - 5, Math.round(fy * 300) - 5, 10, 10).data; let r = 0, gg = 0, b = 0, n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } return [r / n, gg / n, b / n];
+    };
+    const a = samp(.3, .66), b = samp(.7, .66), c = samp(.5, .26);
+    const rgb = [0, 1, 2].map(i => (a[i] + b[i] + c[i] * .6) / 2.6);
+    ch.faceSkin = rgb2hex(...rgb);
+    if (ch.syncSkin) ch.skin = ch.faceSkin;
+    ch.facePhoto = R.toDataURL('image/jpeg', .88); ch.faceMode = 'photo';
+    loadFace(ch); touch(ch); saveChar();
+    this.close(); curCat = 'face'; renderPanel(); AU.fanfare(); reaction('wave');
+    toast('Đã gắn khuôn mặt của bé lên nhân vật! 🎉');
+  },
+  loop() {
+    const now = performance.now(), g = this.g, W = this.W, H = this.H, o = this.OV;
+    g.fillStyle = '#2a1a40'; g.fillRect(0, 0, W, H);
+    if (this.frozen) {
+      this.drawSource(g);
+      g.save(); g.beginPath(); g.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, TAU); g.clip();
+      g.drawImage(this.frozen, o.cx - o.rx, o.cy - o.ry, o.rx * 2, o.ry * 2); g.restore();
+    } else if (!this.drawSource(g)) {
+      g.fillStyle = '#d9c9ff'; g.font = '700 22px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.fillText('📷 Chưa có hình', W / 2, H / 2 - 6);
+      g.font = '16px "Trebuchet MS",sans-serif'; g.fillText('Bấm "Bật camera" hoặc chọn ảnh', W / 2, H / 2 + 22);
+    }
+    // phủ tối bên ngoài bầu dục
+    g.save(); g.fillStyle = 'rgba(30,10,60,.55)'; g.beginPath(); g.rect(0, 0, W, H); g.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, TAU); g.fill('evenodd'); g.restore();
+    g.strokeStyle = this.frozen ? '#5eead4' : '#ffffff'; g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+    if (!this.frozen) { // dấu mắt, miệng
+      g.fillStyle = 'rgba(255,255,255,.9)';
+      const ex = o.cx - o.rx + o.rx * 2 * .3, ex2 = o.cx - o.rx + o.rx * 2 * .7, ey = o.cy - o.ry + o.ry * 2 * .42, my = o.cy - o.ry + o.ry * 2 * .74;
+      for (const x of [ex, ex2]) { g.beginPath(); g.arc(x, ey, 7, 0, TAU); g.fill(); g.strokeStyle = '#7c3aed'; g.lineWidth = 2; g.stroke(); }
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(o.cx - 26, my - 4); g.quadraticCurveTo(o.cx, my + 12, o.cx + 26, my - 4); g.stroke();
+    }
+    // đếm ngược
+    if (this.count) {
+      const n = 3 - Math.floor((now - this.countT) / 800);
+      if (n <= 0) { this.count = 0; this.snap(); }
+      else {
+        if (n !== this.count) { this.count = n; AU.beep(n === 1 ? 880 : 660); }
+        g.fillStyle = '#fff'; g.strokeStyle = '#f43f5e'; g.lineWidth = 10; g.font = '700 120px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.strokeText(String(n), W / 2, H / 2); g.fillText(String(n), W / 2, H / 2); g.textBaseline = 'alphabetic';
+      }
+    }
+    // tia quét sau khi chụp
+    if (this.frozen) {
+      const k = (now - this.scanT) / 1100;
+      if (k < 1) {
+        const y = o.cy - o.ry + o.ry * 2 * (k < .5 ? k * 2 : 2 - k * 2);
+        g.save(); g.beginPath(); g.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, TAU); g.clip();
+        const gr = g.createLinearGradient(0, y - 24, 0, y + 24); gr.addColorStop(0, 'rgba(94,234,212,0)'); gr.addColorStop(.5, 'rgba(94,234,212,.85)'); gr.addColorStop(1, 'rgba(94,234,212,0)');
+        g.fillStyle = gr; g.fillRect(o.cx - o.rx, y - 24, o.rx * 2, 48); g.restore();
+      }
+    }
+    this.raf = requestAnimationFrame(() => this.loop());
+  }
+};
+
+/* ===== Màn 2: Sân khấu nhảy múa (khung đứng 720 x 960 cho điện thoại) ===== */
+const SW = 720, SH = 960;
+const Stage = {
+  song: SONGS[0], moveId: 'bounce', cur: mkPose(), t: 0, hype: 0, combo: 0, best: 0, tapPulse: 0, lastTap: -99, floats: [], confetti: [], hairLag: 0,
+  mr: null, chunks: [], recStart: 0, cv: null, g: null, bokeh: [], recBlob: null, recName: '',
+  init() {
+    this.cv = $('#cvStage'); this.g = this.cv.getContext('2d');
+    for (let i = 0; i < 22; i++) this.bokeh.push({ x: Math.random() * SW, y: Math.random() * 620, r: rnd(12, 38), h: Math.random() * 360, p: Math.random() * 6 });
+    const sc = $('#songCards'), mc = $('#moveCards');
+    SONGS.forEach(s => sc.append(el('button', { class: 'cardBtn', 'data-id': s.id, onclick: () => this.pickSong(s.id) }, el('b', null, s.icon), s.name, el('small', null, `♪ ${s.bpm}`))));
+    MOVE_IDS.forEach(id => mc.append(el('button', { class: 'cardBtn', 'data-id': id, onclick: () => this.pickMove(id) }, el('b', null, MOVES[id].icon), MOVES[id].label)));
+    $('#btnPlay').onclick = () => this.toggle();
+    $('#btnClap').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.tap(); });
+    $('#btnRec').onclick = () => this.mr ? this.stopRec() : this.startRec();
+    $('#vol').oninput = e => AU.setVol(e.target.value / 100);
+    this.cv.addEventListener('pointerdown', e => { e.preventDefault(); this.tap(); });
+    window.addEventListener('keydown', e => { if (App.screen === 'stage' && (e.code === 'Space' || e.key === 'b' || e.key === 'B') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (!e.repeat) this.tap(); } });
+    $('#vidClose').onclick = () => { closeModal('mVideo'); $('#vidOut').pause(); };
+    $('#vidSave').onclick = () => { if (this.recBlob) saveBlob(this.recBlob, this.recName); };
+    this.mark();
+  },
+  enter() { this.mark(); this.setPlayBtn(); },
+  leave() { if (this.mr) this.stopRec(); AU.stop(); this.setPlayBtn(); },
+  mark() {
+    $$('#songCards .cardBtn').forEach(b => b.classList.toggle('on', b.dataset.id === this.song.id));
+    $$('#moveCards .cardBtn').forEach(b => b.classList.toggle('on', b.dataset.id === this.moveId));
+  },
+  setPlayBtn() {
+    const b = $('#btnPlay'), on = AU.playing;
+    b.querySelector('span').textContent = on ? 'Tắt nhạc' : 'Bật nhạc';
+    b.firstElementChild.innerHTML = `<use href="#i-${on ? 'stop' : 'play'}"/>`;
+    b.className = 'btn big ' + (on ? 'pink' : 'mint');
+  },
+  play() { if (AU.play(this.song.id)) this.setPlayBtn(); },
+  toggle() { if (AU.playing) { AU.stop(); this.setPlayBtn(); } else this.play(); },
+  pickSong(id) { this.song = SONGS.find(s => s.id === id); this.mark(); this.play(); this.hype = Math.max(this.hype, 20); toast(`🎵 ${this.song.name}`, 1400); },
+  pickMove(id) { this.moveId = id; this.mark(); if (!AU.playing) this.play(); this.hype = Math.max(this.hype, 25); },
+  tap() {
+    AU.clapSound(); this.tapPulse = 1; let txt = 'Vỗ tay!', col = '#ffffff';
+    if (AU.playing) {
+      const b = AU.beat(), d = (frac(b + .5) - .5) * 60000 / this.song.bpm, ad = Math.abs(d);
+      if (ad < 130) { this.combo++; this.hype = Math.min(100, this.hype + 9); txt = pick(['Hoàn hảo!', 'Đúng nhịp!', 'Tuyệt vời!']); col = '#ffd23f'; if (this.combo % 5 === 0) { this.burst(); AU.fanfare(); } }
+      else if (ad < 250) { this.combo++; this.hype = Math.min(100, this.hype + 4); txt = 'Tốt lắm!'; col = '#5eead4'; }
+      else { this.combo = 0; this.hype = Math.min(100, this.hype + 1); txt = 'Cố lên!'; col = '#ff9ec2'; }
+      this.best = Math.max(this.best, this.combo);
+    } else txt = 'Bật nhạc để chấm nhịp!';
+    this.lastTap = this.t;
+    this.floats.push({ txt, x: rnd(280, 440), y: 560, t: 0, col, combo: this.combo });
+    for (let i = 0; i < 6; i++) this.confetti.push({ x: 360 + rnd(-100, 100), y: 600, vx: rnd(-140, 140), vy: rnd(-420, -200), c: '#fff', s: 8, r: 0, life: 1.6, em: '👏' });
+  },
+  burst() { for (let i = 0; i < 60; i++) this.confetti.push({ x: rnd(60, 660), y: -20, vx: rnd(-60, 60), vy: rnd(80, 260), c: pick(['#ff5d8f', '#ffd23f', '#5eead4', '#7cd1ff', '#c4a3ff', '#ff9f1c']), s: rnd(8, 14), r: Math.random() * 6, life: 3.5 }); },
+  /* ---- ghi video ---- */
+  startRec() {
+    if (!window.MediaRecorder || !this.cv.captureStream) { toast('Trình duyệt này chưa hỗ trợ ghi video. Hãy dùng Chrome hoặc Safari mới nhé!', 4200); return; }
+    if (!AU.init()) return;
+    if (!AU.playing) this.play();
+    const tracks = [...this.cv.captureStream(30).getVideoTracks(), ...AU.recDest.stream.getAudioTracks()];
+    const mimes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4'];
+    const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+    try { this.mr = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 3500000 } : undefined); }
+    catch (e) { toast('Không bắt đầu ghi được: ' + e.message, 4000); this.mr = null; return; }
+    this.chunks = []; this.mime = this.mr.mimeType || mime || 'video/webm';
+    this.mr.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+    this.mr.onstop = () => this.finishRec();
+    this.mr.start(1000); this.recStart = performance.now();
+    $('#recBadge').classList.add('on'); $('#btnRec').querySelector('span').textContent = 'Dừng ghi';
+    $('#btnRec').firstElementChild.innerHTML = '<use href="#i-stop"/>'; $('#btnRec').classList.replace('sun', 'pink');
+    toast('🔴 Đang ghi video điệu nhảy...', 1800);
+  },
+  stopRec() { if (this.mr && this.mr.state !== 'inactive') this.mr.stop(); },
+  finishRec() {
+    $('#recBadge').classList.remove('on'); const b = $('#btnRec'); b.querySelector('span').textContent = 'Ghi lại';
+    b.firstElementChild.innerHTML = '<use href="#i-rec"/>'; b.classList.replace('pink', 'sun');
+    const blob = new Blob(this.chunks, { type: this.mime }); this.mr = null;
+    if (blob.size < 1000) { toast('Video quá ngắn, bé thử ghi lại nhé!'); return; }
+    const ext = /mp4/.test(this.mime) ? 'mp4' : 'webm';
+    this.recBlob = blob; this.recName = downloadName('Nhay_' + (ch.name || 'be').replace(/\s+/g, ''), ext);
+    const v = $('#vidOut'); v.src = URL.createObjectURL(blob);
+    openModal('mVideo'); AU.fanfare();
+  },
+  /* ---- vẽ ---- */
+  frame(dt) {
+    this.t += dt; const T = this.t, g = this.g;
+    const live = AU.playing, bt = live ? AU.beat() : null, beat = bt == null ? 0 : bt, ph = frac(beat), pulse = live ? Math.pow(1 - ph, 2.2) : 0;
+    this.tapPulse = Math.max(0, this.tapPulse - dt * 5);
+    this.hype = Math.max(0, this.hype - dt * (live ? 2.2 : 8));
+    if (this.t - this.lastTap > 3.5) this.combo = 0;
+    const A = 1 + this.hype / 100 * .35;
+    this.drawBg(g, SW, SH, T, beat, pulse, live);
+    let target = IDLE(T);
+    if (live && bt > 0) target = MOVES[this.moveId].fn(beat, A);
+    const tp = this.tapPulse; if (tp > 0 && live) { target.aL += 18 * tp; target.aR += 18 * tp; target.y -= 8 * tp; }
+    blendPose(this.cur, target, Math.min(1, dt * (live ? 22 : 8)));
+    const p = this.cur;
+    this.hairLag += (-(p.rot + p.lean) * .9 - this.hairLag) * Math.min(1, dt * 8); p.hair = this.hairLag;
+    if (!target.skirt) p.skirt += (-(p.rot) * 2 - p.skirt) * Math.min(1, dt * 8);
+    const photo = ch.faceMode === 'photo' && ch._img;
+    const E = mkExpr(photo ? 'smile' : (this.hype > 70 ? 'laugh' : 'happy'), { blink: (T % 3.4) < .13 ? 1 : 0 });
+    if (live && !photo) { E.mouth = 'sing'; E.mouthAmt = clamp(.45 + .45 * Math.sin(TAU * beat * 2) + (tp * .4), 0, 1); }
+    g.save(); const sc = 1.22; g.translate(360 - 200 * sc, 868 - SK.floor * sc); g.scale(sc, sc);
+    drawChar(g, ch, p, E, T, {});
+    g.restore();
+    this.drawFx(g, SW, SH, dt, T, pulse, live);
+    this.drawHud(g, SW, SH, T, ph, live);
+    if (this.mr) { const s = Math.floor((performance.now() - this.recStart) / 1000); $('#recTime').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  },
+  drawBg(g, W, H, T, beat, pulse, live) {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b0f3d'); gr.addColorStop(.6, '#3a1470'); gr.addColorStop(1, '#5b1d86');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (const b of this.bokeh) {
+      const a = .12 + .14 * (live ? pulse : .3) + .05 * Math.sin(T * 2 + b.p);
+      g.fillStyle = `hsla(${(b.h + T * 20 + beat * 12) % 360},90%,65%,${a})`; g.beginPath(); g.arc(b.x, b.y + Math.sin(T + b.p) * 6, b.r * (1 + pulse * .15), 0, TAU); g.fill();
+    }
+    const cols = ['255,93,143', '94,234,212', '255,210,63'];
+    for (let i = 0; i < 3; i++) {
+      const x0 = 120 + i * 240, sw = Math.sin(T * 1.1 + i * 1.7 + beat * .25) * 110;
+      const gg = g.createLinearGradient(x0, 0, x0 + sw, 760); gg.addColorStop(0, `rgba(${cols[i]},${.30 + pulse * .2})`); gg.addColorStop(1, `rgba(${cols[i]},0)`);
+      g.fillStyle = gg; g.beginPath(); g.moveTo(x0 - 16, 0); g.lineTo(x0 + 16, 0); g.lineTo(x0 + sw + 100, 760); g.lineTo(x0 + sw - 100, 760); g.fill();
+    }
+    // quả cầu disco
+    const bx = 360, by = 84; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx, by - 42); g.stroke();
+    const bg2 = g.createRadialGradient(bx - 12, by - 12, 5, bx, by, 46); bg2.addColorStop(0, '#ffffff'); bg2.addColorStop(1, '#8e8fb5');
+    g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, 42, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(70,60,120,.5)'; g.lineWidth = 1.5;
+    for (let i = -3; i <= 3; i++) { g.beginPath(); g.ellipse(bx, by, 42 * Math.abs(Math.cos(i * .45 + T * .8)), 42, 0, 0, TAU); g.stroke(); }
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.ellipse(bx, by + i * 14, Math.sqrt(Math.max(0, 42 * 42 - i * i * 196)), 4, 0, 0, TAU); g.stroke(); }
+    for (let i = 0; i < 9; i++) { const a = T * 1.4 + i * 2.1, x = bx + Math.cos(a) * 260 * (1 + i * .04), y = 170 + Math.abs(Math.sin(a * .7 + i)) * 420; g.fillStyle = `hsla(${(i * 50 + T * 60) % 360},100%,80%,${.35 + pulse * .4})`; g.beginPath(); g.arc(x, y, 5 + pulse * 5, 0, TAU); g.fill(); }
+    // thanh equalizer
+    const n = 24, bw = W / n;
+    for (let i = 0; i < n; i++) {
+      const h = live ? 18 + 90 * (.5 + .5 * Math.sin(T * 6 + i * .9 + Math.sin(beat * 3 + i))) * (.45 + pulse * .8) : 12 + 6 * Math.sin(T + i);
+      g.fillStyle = `hsla(${(i * 14 + T * 40) % 360},85%,62%,.55)`; g.fillRect(i * bw + 3, 650 - h, bw - 6, h);
+    }
+    // sàn nhảy
+    const y0 = 640, rows = 6, colsN = 12;
+    for (let r = 0; r < rows; r++) {
+      const ya = lerp(y0, H, Math.pow(r / rows, 1.3)), yb = lerp(y0, H, Math.pow((r + 1) / rows, 1.3));
+      const sa = lerp(34, 100, (ya - y0) / (H - y0)), sb = lerp(34, 100, (yb - y0) / (H - y0));
+      for (let c = -colsN / 2; c < colsN / 2; c++) {
+        const hue = (r * 28 + c * 22 + beat * 45 + T * 10) % 360, lit = 38 + pulse * 22 * (((r + c) & 1) ? 1 : .4);
+        g.fillStyle = `hsl(${hue},75%,${lit}%)`; g.beginPath();
+        g.moveTo(360 + c * sa, ya); g.lineTo(360 + (c + 1) * sa, ya); g.lineTo(360 + (c + 1) * sb, yb); g.lineTo(360 + c * sb, yb); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke();
+      }
+    }
+    // rèm
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? 0 : W, wdt = 84 + pulse * 3;
+      const cg = g.createLinearGradient(x0, 0, x0 - s * wdt, 0); cg.addColorStop(0, '#9d1236'); cg.addColorStop(.5, '#e0245e'); cg.addColorStop(1, '#8f1030');
+      g.fillStyle = cg; g.beginPath(); g.moveTo(x0, 0);
+      for (let y = 0; y <= H; y += 24) g.lineTo(x0 - s * (wdt - 20 + Math.sin(y * .02 + T * .8) * 5 + (y / H) * 18), y);
+      g.lineTo(x0, H); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3;
+      for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(x0 - s * k * 26, 0); g.quadraticCurveTo(x0 - s * (k * 26 + 8), H / 2, x0 - s * k * 26 - 3, H); g.stroke(); }
+    }
+    g.fillStyle = '#ffd23f'; g.fillRect(0, 0, W, 14);
+    if (live) { g.fillStyle = `rgba(255,255,255,${pulse * (.05 + this.hype / 100 * .1)})`; g.fillRect(0, 0, W, H); }
+  },
+  drawFx(g, W, H, dt, T, pulse, live) {
+    for (let i = this.confetti.length - 1; i >= 0; i--) {
+      const c = this.confetti[i]; c.life -= dt; if (c.life <= 0 || c.y > H + 30) { this.confetti.splice(i, 1); continue; }
+      c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 6;
+      g.save(); g.globalAlpha = Math.min(1, c.life); g.translate(c.x, c.y);
+      if (c.em) { g.font = '34px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.em, 0, 0); }
+      else { g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); }
+      g.restore();
+    }
+    if (this.hype > 55 && live && Math.random() < dt * (this.hype - 40) / 8) this.confetti.push({ x: rnd(90, 630), y: -10, vx: rnd(-40, 40), vy: rnd(60, 200), c: pick(['#ff5d8f', '#ffd23f', '#5eead4', '#7cd1ff']), s: rnd(8, 13), r: 0, life: 4.5 });
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i]; f.t += dt; if (f.t > 1.1) { this.floats.splice(i, 1); continue; }
+      g.save(); g.globalAlpha = 1 - Math.max(0, f.t - .6) / .5; g.font = '700 50px "Trebuchet MS","Segoe UI",sans-serif'; g.textAlign = 'center';
+      g.lineWidth = 9; g.strokeStyle = '#3b1766'; g.fillStyle = f.col; const y = f.y - f.t * 100, s = 1 + .25 * Math.max(0, .25 - f.t) * 4;
+      g.translate(f.x, y); g.scale(s, s); g.strokeText(f.txt, 0, 0); g.fillText(f.txt, 0, 0);
+      if (f.combo > 2) { g.font = '700 30px "Trebuchet MS",sans-serif'; g.lineWidth = 6; g.strokeText(`x${f.combo}`, 0, 40); g.fillStyle = '#fff'; g.fillText(`x${f.combo}`, 0, 40); }
+      g.restore();
+    }
+  },
+  drawHud(g, W, H, T, ph, live) {
+    g.save(); g.translate(104, 34); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, 330, 48, 24) : g.rect(0, 0, 330, 48); g.fill();
+    const hw = 296 * this.hype / 100, hg = g.createLinearGradient(0, 0, 296, 0); hg.addColorStop(0, '#5eead4'); hg.addColorStop(.6, '#ffd23f'); hg.addColorStop(1, '#ff5d8f');
+    g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(17, 25, 296, 14); g.fillStyle = hg; g.fillRect(17, 25, hw, 14);
+    g.fillStyle = '#fff'; g.font = '700 16px "Trebuchet MS",sans-serif'; g.textAlign = 'left'; g.fillText(this.hype > 85 ? '🔥 SÔI ĐỘNG TỐI ĐA!' : 'Độ sôi động', 17, 19); g.restore();
+    if (this.combo > 1) { g.save(); g.font = '700 32px "Trebuchet MS",sans-serif'; g.textAlign = 'left'; g.lineWidth = 6; g.strokeStyle = '#3b1766'; g.fillStyle = '#ffd23f'; g.strokeText(`Liên tiếp x${this.combo}`, 112, 120); g.fillText(`Liên tiếp x${this.combo}`, 112, 120); g.restore(); }
+    g.save(); g.textAlign = 'center'; g.font = '700 24px "Trebuchet MS",sans-serif'; g.fillStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5; g.strokeStyle = 'rgba(40,10,80,.7)';
+    const nm = (AU.playing ? '♪ ' : '') + this.song.name + ' • ' + MOVES[this.moveId].label; g.strokeText(nm, 360, 930, 560); g.fillText(nm, 360, 930, 560); g.restore();
+    const R = 24 + (live ? (1 - ph) * 10 : 0); g.save(); g.translate(584, 62); g.strokeStyle = `rgba(255,255,255,${live ? .35 + (1 - ph) * .6 : .25})`; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    g.fillStyle = live && ph < .15 ? '#ffd23f' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.restore();
+  }
+};
+
+/* ===== Màn 3: Studio chụp ảnh ===== */
+const BGS = [
+  { id: 'candy', label: 'Hồng kẹo' }, { id: 'sky', label: 'Trời xanh' }, { id: 'beach', label: 'Bãi biển' }, { id: 'garden', label: 'Vườn hoa' },
+  { id: 'space', label: 'Vũ trụ' }, { id: 'rainbow', label: 'Cầu vồng' }, { id: 'stage', label: 'Sân khấu' }
+];
+const ZOOMS = { full: { label: 'Toàn thân', v: [200, 286, 1.55] }, half: { label: 'Nửa người', v: [200, 222, 2.05] }, face: { label: 'Chân dung', v: [200, 152, 3.9] } };
+const FRAMES = [{ id: 'none', label: 'Không' }, { id: 'polaroid', label: 'Ảnh lấy liền' }, { id: 'scallop', label: 'Viền kẹo' }, { id: 'hearts', label: 'Viền tim' }];
+const FXS = [{ id: 'sparkle', icon: '✨', label: 'Lấp lánh', em: ['✨', '⭐'] }, { id: 'hearts', icon: '💖', label: 'Trái tim', em: ['💖', '💗', '💕'] }, { id: 'balloon', icon: '🎈', label: 'Bóng bay', em: ['🎈'] },
+  { id: 'flower', icon: '🌸', label: 'Hoa rơi', em: ['🌸', '🌼', '🌷'] }, { id: 'party', icon: '🎉', label: 'Pháo giấy', em: ['🎉', '🎊'] }];
+
+function drawBgStudio(g, id, W, H, T) {
+  const lin = (y0, y1, stops) => { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+  const cloud = (x, y, s) => { g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(x, y, 30 * s, 0, TAU); g.arc(x + 32 * s, y - 12 * s, 38 * s, 0, TAU); g.arc(x + 70 * s, y, 30 * s, 0, TAU); g.rect(x, y, 70 * s, 30 * s); g.fill(); };
+  const u = W / 900;
+  switch (id) {
+    case 'candy':
+      g.fillStyle = lin(0, H, [[0, '#ffd1ea'], [1, '#d9c8ff']]); g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.45)'; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2 ? .5 : 0)) * 100 * u, y * 100 * u, 18 * u + 4 * u * Math.sin(T + x + y), 0, TAU); g.fill(); }
+      g.fillStyle = '#ffc2e0'; g.fillRect(0, H * .86, W, H * .14); break;
+    case 'sky':
+      g.fillStyle = lin(0, H, [[0, '#5ab8ff'], [1, '#d4f0ff']]); g.fillRect(0, 0, W, H);
+      g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(W * .82, H * .16, 70 * u, 0, TAU); g.fill();
+      cloud(W * .08 + (T * 10) % 40, H * .2, u * 1.2); cloud(W * .45, H * .12, u); cloud(W * .6, H * .4, u * 1.1);
+      g.fillStyle = '#7bd36b'; g.beginPath(); g.ellipse(W * .3, H * 1.02, W * .7, H * .2, 0, 0, TAU); g.fill(); g.fillStyle = '#5cbf5c'; g.beginPath(); g.ellipse(W * .85, H * 1.04, W * .5, H * .16, 0, 0, TAU); g.fill(); break;
+    case 'beach':
+      g.fillStyle = lin(0, H * .55, [[0, '#6cc7ff'], [1, '#d7f3ff']]); g.fillRect(0, 0, W, H);
+      g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(W * .2, H * .18, 62 * u, 0, TAU); g.fill();
+      g.fillStyle = '#2cb7e8'; g.fillRect(0, H * .5, W, H * .2);
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4 * u; for (let i = 0; i < 6; i++) { g.beginPath(); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * (.52 + i * .03) + Math.sin(x * .03 + T * 2 + i) * 5 * u); g.stroke(); }
+      g.fillStyle = '#ffe3a3'; g.beginPath(); g.moveTo(0, H * .72); g.quadraticCurveTo(W * .5, H * .64, W, H * .74); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+      g.font = `${60 * u}px "Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.fillText('🏖️', W * .84, H * .66); g.fillText('🐚', W * .12, H * .93); g.fillText('⛵', W * .62, H * .46); break;
+    case 'garden':
+      g.fillStyle = lin(0, H, [[0, '#9ee0ff'], [.55, '#e6f9ff']]); g.fillRect(0, 0, W, H);
+      cloud(W * .1, H * .14, u); cloud(W * .62, H * .22, u * .9);
+      g.fillStyle = '#8bdc6a'; g.beginPath(); g.ellipse(W * .25, H * 1.0, W * .8, H * .34, 0, 0, TAU); g.fill(); g.fillStyle = '#6acb5a'; g.beginPath(); g.ellipse(W * .9, H * 1.02, W * .6, H * .3, 0, 0, TAU); g.fill();
+      g.font = `${52 * u}px "Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; ['🌷', '🌼', '🌸', '🌻', '🌷', '🌼', '🌸'].forEach((e, i) => g.fillText(e, W * (.06 + i * .15), H * (.8 + (i % 3) * .06 + Math.sin(T * 2 + i) * .004)));
+      g.fillText('🦋', W * (.2 + .05 * Math.sin(T)), H * (.5 + .03 * Math.cos(T * 1.3))); break;
+    case 'space':
+      g.fillStyle = lin(0, H, [[0, '#0d0630'], [1, '#3a1470']]); g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 70; i++) { const x = (i * 137.5 % 100) / 100 * W, y = (i * 61.8 % 100) / 100 * H, a = .4 + .6 * Math.abs(Math.sin(T * 1.5 + i)); g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(x, y, (1 + (i % 3)) * u, 0, TAU); g.fill(); }
+      g.fillStyle = '#ff9ec2'; g.beginPath(); g.arc(W * .8, H * .22, 70 * u, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(W * .8, H * .22, 110 * u, 18 * u, -.4, 0, TAU); g.fill();
+      g.fillStyle = '#7cd1ff'; g.beginPath(); g.arc(W * .14, H * .62, 36 * u, 0, TAU); g.fill();
+      g.font = `${54 * u}px "Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.fillText('🚀', W * .22 + Math.sin(T) * 10, H * .2); g.fillText('🪐', W * .5, H * .1); break;
+    case 'rainbow':
+      g.fillStyle = lin(0, H, [[0, '#a8e0ff'], [1, '#fff3fb']]); g.fillRect(0, 0, W, H);
+      ['#ff5d5d', '#ff9f43', '#ffd93d', '#6bcB77', '#4d96ff', '#9b6bff'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 26 * u; g.beginPath(); g.arc(W / 2, H * .82, (W * .52) - i * 24 * u, Math.PI, 0); g.stroke(); });
+      cloud(W * .02, H * .78, u * 1.5); cloud(W * .68, H * .78, u * 1.5); cloud(W * .1, H * .12, u); break;
+    case 'stage':
+      g.fillStyle = lin(0, H, [[0, '#2a0f55'], [1, '#6a1f8f']]); g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 3; i++) { const gg = g.createLinearGradient(W * (.2 + i * .3), 0, W * (.2 + i * .3), H); gg.addColorStop(0, ['rgba(255,93,143,.55)', 'rgba(94,234,212,.5)', 'rgba(255,210,63,.5)'][i]); gg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.beginPath(); g.moveTo(W * (.2 + i * .3) - 20 * u, 0); g.lineTo(W * (.2 + i * .3) + 20 * u, 0); g.lineTo(W * (.2 + i * .3) + 200 * u, H); g.lineTo(W * (.2 + i * .3) - 200 * u, H); g.fill(); }
+      g.fillStyle = '#d6246a'; g.fillRect(0, 0, W * .14, H); g.fillRect(W * .86, 0, W * .14, H); g.fillStyle = '#ffd23f'; g.fillRect(0, 0, W, H * .025);
+      g.fillStyle = '#8a3cb5'; g.fillRect(0, H * .88, W, H * .12); break;
+  }
+}
+
+const SUBS = [['expr', '😊', 'Biểu cảm'], ['pose', '🧍', 'Dáng'], ['view', '🔍', 'Khung hình'], ['bg', '🖼️', 'Phông nền'], ['frame', '🎀', 'Khung ảnh'], ['fx', '✨', 'Hiệu ứng']];
+const Studio = {
+  expr: 'smile', poseId: 'stand', bg: 'candy', frm: 'none', zoom: 'half', fxOn: { sparkle: true }, timer: false, showName: true, cur: mkPose(), t: 0, parts: [], album: [], busy: false, cv: null, g: null, selPhoto: -1, sub: 'expr',
+  init() {
+    this.cv = $('#cvStudio'); this.g = this.cv.getContext('2d');
+    $('#btnSnap').onclick = () => this.snap();
+    $('#btnTimer').onclick = () => { this.timer = !this.timer; $('#timerLbl').textContent = 'Hẹn giờ: ' + (this.timer ? '3 giây' : 'Tắt'); AU.click(); };
+    $('#phClose').onclick = () => closeModal('mPhoto');
+    $('#phSave').onclick = () => { const p = this.album[this.selPhoto]; if (p) saveBlob(p.blob, downloadName('Anh_' + (p.name || 'be').replace(/\s+/g, ''), 'png')); };
+    $('#phDel').onclick = () => { if (this.selPhoto >= 0) { URL.revokeObjectURL(this.album[this.selPhoto].url); this.album.splice(this.selPhoto, 1); this.renderAlbum(); } closeModal('mPhoto'); };
+    const st = $('#studioTabs'); SUBS.forEach(([id, ic, lab]) => st.append(el('button', { 'data-id': id, onclick: () => { this.sub = id; AU.click(); this.renderPanel(); } }, ic + ' ' + lab)));
+    this.renderPanel(); this.renderAlbum();
+  },
+  enter() { this.renderPanel(); },
+  setExpr(id) { this.expr = id; const d = EXPR[id]; if (d.pose) this.poseId = d.pose; AU.click(); this.renderPanel(); },
+  renderPanel() {
+    const P = $('#studioPanel'); P.innerHTML = '';
+    $$('#studioTabs button').forEach(b => b.classList.toggle('on', b.dataset.id === this.sub));
+    const cards = (list, cur, fn) => { const d = el('div', { class: 'cards sm' }); list.forEach(([id, ic, lab]) => d.append(el('button', { class: 'cardBtn' + (cur === id ? ' on' : ''), onclick: () => fn(id) }, ic ? el('b', null, ic) : null, lab))); return d; };
+    const seg = (list, isOn, fn) => { const d = el('div', { class: 'seg' }); list.forEach(([id, lab]) => d.append(el('button', { class: isOn(id) ? 'on' : '', onclick: () => fn(id) }, lab))); return d; };
+    switch (this.sub) {
+      case 'expr':
+        P.append(cards(Object.keys(EXPR).map(k => [k, EXPR[k].icon, EXPR[k].label]), this.expr, id => this.setExpr(id)));
+        if (ch.faceMode === 'photo' && ch._img) P.append(el('div', { class: 'hint' }, 'Đang dùng mặt thật: biểu cảm được phủ lên ảnh. Muốn biểu cảm đầy đủ hơn, hãy chọn "Mặt hoạt hình" ở màn tạo nhân vật.'));
+        break;
+      case 'pose':
+        P.append(cards(Object.keys(PHOTO_POSES).map(k => [k, PHOTO_POSES[k].icon, PHOTO_POSES[k].label]), this.poseId, id => { this.poseId = id; AU.click(); this.renderPanel(); }));
+        break;
+      case 'view':
+        P.append(seg(Object.keys(ZOOMS).map(k => [k, ZOOMS[k].label]), k => this.zoom === k, k => { this.zoom = k; AU.click(); this.renderPanel(); }));
+        break;
+      case 'bg': {
+        const bgs = el('div', { class: 'cards sm' });
+        BGS.forEach(b => { const c = el('canvas', { width: 90, height: 90, style: 'width:56px;height:56px;border-radius:12px' }); drawBgStudio(c.getContext('2d'), b.id, 90, 90, 0); bgs.append(el('button', { class: 'cardBtn' + (this.bg === b.id ? ' on' : ''), onclick: () => { this.bg = b.id; AU.click(); this.renderPanel(); } }, c, b.label)); });
+        P.append(bgs); break;
+      }
+      case 'frame': {
+        P.append(seg(FRAMES.map(f => [f.id, f.label]), k => this.frm === k, k => { this.frm = k; AU.click(); this.renderPanel(); }));
+        const lab = el('label', { class: 'hint', style: 'display:flex;gap:10px;align-items:center;min-height:48px;margin-top:10px' });
+        const cb = el('input', { type: 'checkbox', style: 'width:24px;height:24px' }); cb.checked = this.showName; cb.onchange = () => { this.showName = cb.checked; };
+        lab.append(cb, 'Ghi tên bé lên ảnh'); P.append(lab); break;
+      }
+      case 'fx':
+        P.append(seg(FXS.map(f => [f.id, f.icon + ' ' + f.label]), k => !!this.fxOn[k], k => { this.fxOn[k] = !this.fxOn[k]; AU.click(); this.renderPanel(); }));
+        break;
+    }
+  },
+  drawFrame(g, W, H) {
+    const f = this.frm, name = ch.name || 'Bé';
+    if (f === 'polaroid') {
+      g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, 38); g.fillRect(0, 0, 38, H); g.fillRect(W - 38, 0, 38, H); g.fillRect(0, H - 130, W, 130);
+      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.strokeRect(38, 38, W - 76, H - 168);
+      g.fillStyle = '#5b3a7a'; g.font = '700 54px "Comic Sans MS","Segoe Print","Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.fillText(this.showName ? name : '✨', W / 2, H - 56);
+    } else if (f === 'scallop') {
+      g.fillStyle = '#ff7eb6'; g.fillRect(0, 0, W, 30); g.fillRect(0, H - 30, W, 30); g.fillRect(0, 0, 30, H); g.fillRect(W - 30, 0, 30, H);
+      g.fillStyle = '#ffffff'; for (let i = 0; i < 24; i++) { const p = (i + .5) * W / 24; for (const [x, y] of [[p, 15], [p, H - 15], [15, p], [W - 15, p]]) { g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); } }
+    } else if (f === 'hearts') {
+      g.font = '46px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const n = 14; for (let i = 0; i < n; i++) { const p = (i + .5) * W / n, e = ['💖', '💗', '💕', '🌸'][i % 4]; g.fillText(e, p, 28); g.fillText(e, p, H - 28); g.fillText(e, 28, p); g.fillText(e, W - 28, p); }
+      g.textBaseline = 'alphabetic';
+    }
+    if (this.showName && f !== 'polaroid') {
+      g.save(); g.font = '700 46px "Comic Sans MS","Trebuchet MS",sans-serif'; g.textAlign = 'center'; const tw = g.measureText(name).width + 70;
+      g.fillStyle = 'rgba(124,58,237,.88)'; g.beginPath(); g.roundRect ? g.roundRect(W / 2 - tw / 2, H - 118, tw, 70, 35) : g.rect(W / 2 - tw / 2, H - 118, tw, 70); g.fill();
+      g.fillStyle = '#fff'; g.fillText(name, W / 2, H - 66); g.restore();
+    }
+  },
+  frame(dt) {
+    this.t += dt; const T = this.t, g = this.g, W = 900, H = 900;
+    drawBgStudio(g, this.bg, W, H, T);
+    const def = EXPR[this.expr], z = ZOOMS[this.zoom].v;
+    const tp = phPose(this.poseId); tp.y += Math.sin(T * 2.2) * 2; tp.head += Math.sin(T * 1.3) * 1.8;
+    if (this.expr === 'laugh') tp.y -= Math.abs(Math.sin(T * 9)) * 6;
+    blendPose(this.cur, tp, Math.min(1, dt * 9));
+    const E = mkExpr(this.expr, { blink: (def.eyes === 'open' && (T % 3.3) < .12) ? 1 : 0 });
+    g.save(); g.translate(W / 2, H * .5 + (this.zoom === 'full' ? 20 : 0)); g.scale(z[2], z[2]); g.translate(-z[0], -z[1]);
+    drawChar(g, ch, this.cur, E, T, {});
+    g.restore();
+    // hiệu ứng bay
+    const on = FXS.filter(f => this.fxOn[f.id]);
+    if (on.length && Math.random() < dt * 7) { const f = pick(on), balloon = f.id === 'balloon'; this.parts.push({ e: pick(f.em), x: rnd(40, W - 40), y: balloon ? H + 30 : -30, vx: rnd(-20, 20), vy: balloon ? rnd(-130, -80) : rnd(60, 140) * (f.id === 'sparkle' ? .3 : 1), s: rnd(32, 58), life: 7, tw: f.id === 'sparkle', ph: Math.random() * 6 }); if (f.id === 'sparkle') { const p = this.parts[this.parts.length - 1]; p.y = rnd(40, H - 40); p.vy = rnd(-10, 10); p.life = 2.2; } }
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const p = this.parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0 || p.y > H + 60 || p.y < -80) { this.parts.splice(i, 1); continue; }
+      g.save(); g.globalAlpha = p.tw ? clamp(Math.sin(p.life / 2.2 * PI), 0, 1) : 1; g.translate(p.x + Math.sin(T * 2 + p.ph) * 10, p.y); g.font = `${p.s * (p.tw ? .6 + .4 * Math.sin(T * 8 + p.ph) : 1)}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.e, 0, 0); g.restore();
+    }
+    this.drawFrame(g, W, H);
+    if (this.fl) { this.fl = Math.max(0, this.fl - dt * 2.4); }
+  },
+  async snap() {
+    if (this.busy) return; this.busy = true; $('#btnSnap').disabled = true;
+    if (this.timer) {
+      const n = $('#snapNum');
+      for (let i = 3; i >= 1; i--) { n.textContent = i; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); AU.beep(i === 1 ? 880 : 620); await new Promise(r => setTimeout(r, 1000)); }
+      n.classList.remove('show');
+    }
+    this.frame(0);
+    const blob = await new Promise(r => this.cv.toBlob(r, 'image/png')); const url = URL.createObjectURL(blob);
+    AU.shutter(); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    this.album.unshift({ url, blob, name: ch.name }); if (this.album.length > 12) URL.revokeObjectURL(this.album.pop().url);
+    this.renderAlbum(); toast('📸 Tách! Ảnh nằm trong dải ảnh phía trên. Chạm vào ảnh để lưu.', 3200);
+    this.busy = false; $('#btnSnap').disabled = false;
+  },
+  renderAlbum() {
+    const a = $('#album'); a.innerHTML = '';
+    if (!this.album.length) { a.append(el('div', { class: 'hint' }, 'Chưa có ảnh nào. Chọn biểu cảm rồi bấm nút chụp nhé!')); return; }
+    this.album.forEach((p, i) => a.append(el('img', { src: p.url, alt: 'Ảnh ' + (i + 1), tabindex: '0', onclick: () => this.openPhoto(i), onkeydown: e => { if (e.key === 'Enter') this.openPhoto(i); } })));
+  },
+  openPhoto(i) {
+    this.selPhoto = i; $('#phImg').src = this.album[i].url; openModal('mPhoto');
+  }
+};
+
+/* ===== Khởi động ===== */
+const GAME_TITLE = 'Phương Mây Studio';
+const App = {
+  screen: 'create', last: 0, err: 0,
+  screens: { create: Create, stage: Stage, studio: Studio },
+  init() {
+    document.title = GAME_TITLE + ' – Tạo nhân vật, nhảy múa, chụp ảnh';
+    $('#gameTitle').textContent = GAME_TITLE;
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    loadChar();
+    const nm = $('#chName'); nm.value = ch.name; nm.oninput = () => { ch.name = nm.value.trim() || 'Bé'; saveChar(); };
+    Create.init(); Stage.init(); Studio.init(); Scan.init();
+    $$('#mainTabs button').forEach(b => b.onclick = () => this.show(b.dataset.screen));
+    $('#fabMusic').onclick = () => this.show('stage');
+    $('#fabCam').onclick = () => this.show('studio');
+    $('#btnRandom').onclick = randomOutfit; $('#btnReset').onclick = resetOutfit;
+    document.addEventListener('pointerdown', () => AU.init(), { once: true });
+    this.show('create', true);
+    requestAnimationFrame(t => { this.last = t; this.loop(t); });
+  },
+  show(name, force) {
+    if (!force && name === this.screen) return;
+    const prev = this.screens[this.screen]; if (prev && prev.leave) prev.leave();
+    this.screen = name;
+    $$('.screen').forEach(s => s.classList.toggle('on', s.id === 'screen-' + name));
+    $$('#mainTabs button').forEach(b => b.classList.toggle('on', b.dataset.screen === name));
+    this.screens[name].enter();
+  },
+  loop(now) {
+    const dt = Math.min(.05, (now - this.last) / 1000); this.last = now;
+    try { this.screens[this.screen].frame(dt, now / 1000); }
+    catch (e) { if (!this.err) { this.err = 1; console.error(e); toast('Có lỗi nhỏ: ' + e.message, 5000); document.title = 'ERR ' + e.message; } }
+    requestAnimationFrame(t => this.loop(t));
+  }
+};
+if (!/sheet=/.test(location.hash)) App.init();
+
+</script></body></html>
