@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Góc viết văn – Tiếng Việt 3</title>
+<meta name="description" content="Học viết văn lớp 3: nhìn kỹ, sơ đồ tư duy, dàn ý, nâng cấp câu văn, có giọng đọc.">
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Văn 3"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top"><h1>✏️ Góc viết văn – Tiếng Việt 3</h1><button id="snd" aria-label="Bật/tắt âm thanh">🔇</button><button id="spd" aria-label="Tốc độ đọc">🚶</button><button id="stp" aria-label="Dừng đọc">⏹</button><div class="stars" id="stars">⭐ 0</div></div>
+  <nav id="nav"></nav>
+</header>
+<main id="view"></main>
+<div id="toast"></div>
+<script src="data.js"></script>
+<script src="audio/manifest.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
